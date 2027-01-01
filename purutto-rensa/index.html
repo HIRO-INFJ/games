@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../favicon.png" type="image/png">
+<title>ぷるっと連鎖</title>
+<link rel="canonical" href="https://hirogames.vercel.app/purutto-rensa/">
+<noscript><meta http-equiv="refresh" content="0; url=https://hirogames.vercel.app/purutto-rensa/"></noscript>
+</head>
+<body style="background:#ffd23f;color:#2a100e;font-family:sans-serif;text-align:center;padding-top:30vh">
+<p>ぷるっと連鎖は新しい場所に移りました。</p>
+<p><a id="go" style="color:inherit" href="https://hirogames.vercel.app/purutto-rensa/">ぷるっと連鎖を開く</a></p>
+<script>
+// この場所で遊んでいた記録を # のあとに付けて、新しい場所へ持っていく（# のあとはサーバーに送られない）
+(function () {
+  var url = 'https://hirogames.vercel.app/purutto-rensa/' + location.search + location.hash, prefix = 'purutto.';
+  try {
+    var data = {};
+    if (prefix) for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k.indexOf(prefix) === 0) data[k] = localStorage.getItem(k);
+    }
+    if (Object.keys(data).length) url = 'https://hirogames.vercel.app/move/#g=purutto-rensa&d=' + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(data)))));
+  } catch (e) {}
+  document.getElementById('go').href = url;
+  var done = false, go = function () { if (!done) { done = true; location.replace(url); } };
+  window.addEventListener('load', function () { setTimeout(go, 150); });   // アクセス数を数え終えてから移る
+  setTimeout(go, 1200);
+})();
+</script>
+<script data-goatcounter="https://hiro-infj.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
