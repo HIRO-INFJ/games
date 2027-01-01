@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>記録の引っ越し — Hiroのゲーム</title>
+<link rel="icon" href="../favicon.png" type="image/png">
+<style>body{margin:0;background:#ffd23f;color:#2a100e;font:800 17px/1.7 "Hiragino Maru Gothic ProN",sans-serif}main{max-width:520px;margin:auto;padding:22vh 20px 40px}button{display:block;width:100%;min-height:56px;margin-top:14px;border:0;border-radius:14px;background:#c42f23;color:#fff4d9;font:inherit;cursor:pointer}button+button{background:#fffaf0;color:inherit}button:focus-visible{outline:4px solid #2a100e;outline-offset:3px}</style>
+</head><body><main id="m"><p>記録を引き継いでいます…</p></main>
+<script>
+// 前の置き場所から、# のあとに付けて送られてきた記録を受け取り、ゲームへ進む（# のあとはサーバーに送られない）
+(function(){
+  var GAMES={'slot-hero':['slot-hero-'],'fuda-no-meikyu':['fuda-no-meikyu/'],'rune-sweeper':['rune-sweeper/'],'purutto-rensa':['purutto.'],
+    'shadow-fort':['shadow-fort-td-'],'yoake-no-tou':['dawn-tower-'],'tenth-day-island':['tenth-day-island-'],'space-salvage':['cc_'],'maou-quest':[]};
+  var q=new URLSearchParams(location.hash.slice(1)),g=q.get('g'),raw=q.get('d')||'';
+  history.replaceState(null,'',location.pathname);   // 記録がURLや履歴に残らないようにする
+  if(!Object.prototype.hasOwnProperty.call(GAMES,g)){location.replace('../');return;}
+  var go=function(){location.replace('../'+g+'/');};
+  try{
+    var data=JSON.parse(decodeURIComponent(escape(atob(raw))));
+    var keys=Object.keys(data).filter(function(k){return typeof data[k]==='string'&&GAMES[g].some(function(p){return k.indexOf(p)===0;});}).sort();
+    if(!keys.length){go();return;}
+    var h=5381,src=JSON.stringify(keys.map(function(k){return[k,data[k]];}));
+    for(var i=0;i<src.length;i++)h=(h*33^src.charCodeAt(i))>>>0;
+    var mark='moved:'+g,id=h+'-'+src.length;
+    if(localStorage.getItem(mark)===id){go();return;}   // 同じ記録は一度だけ聞く
+    var put=function(){
+      try{
+        Object.keys(localStorage).forEach(function(k){if(GAMES[g].some(function(p){return k.indexOf(p)===0;}))localStorage.removeItem(k);});
+        keys.forEach(function(k){localStorage.setItem(k,data[k]);});localStorage.setItem(mark,id);
+      }catch(e){}
+      go();
+    };
+    var has=Object.keys(localStorage).some(function(k){return GAMES[g].some(function(p){return k.indexOf(p)===0;});});
+    if(!has){put();return;}
+    document.getElementById('m').innerHTML='<p>前の場所の記録が見つかりました。この場所にも記録があります。どちらで遊びますか？選ばなかったほうは、この場所では使えなくなります。</p><button id="a">この場所の記録で続ける</button><button id="b">前の場所の記録に置きかえる</button>';
+    document.getElementById('a').onclick=function(){localStorage.setItem(mark,id);go();};
+    document.getElementById('b').onclick=put;
+  }catch(e){go();}
+})();
+</script></body></html>
