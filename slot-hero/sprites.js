@@ -1,4 +1,4 @@
-// ドット絵：Pixel Grove（CC0、ごえもんさん作）から、使う60点だけを抜き出したもの
+// ドット絵：Pixel Grove（CC0、ごえもんさん作）から、使う63点だけを抜き出したもの
 // https://github.com/goemon-labs/pixel-grove
 // 絵を足すときは、図鑑の collection/○-16bit.js から該当の function を「名前: function(){…}」の形で貼る
 globalThis.SPRITES = {
@@ -11618,6 +11618,464 @@ const heart_16bit = (() => {
   };
 })();
 return heart_16bit;
+},
+window: function(){
+const window_16bit = (() => {
+  // 窓　12fps・72コマ
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 68;
+  const ctx = canvas.getContext("2d");
+  const palette = {
+    K: "#251728", D: "#453049", C: "#daeaff", W: "#fffefd",
+    j: "#482333", H: "#733828", J: "#ad5026", O: "#d17638",
+    T: "#efa754", I: "#ffe395", b: "#3877ad", c: "#5aa9e6",
+    d: "#80d3ff", n: "#bbf2ff"
+  };
+
+  const outer = { x: -2, y: -2, rows: [
+    "....KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK....",
+    "...KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK...",
+    "..KKKHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHKKK..",
+    ".KKKHTIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIITTTTTHKKK.",
+    ".KKjOHOTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTHHjKK.",
+    ".KKjOOHTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTHTHjKK.",
+    ".KKjTOOHJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJHHHHjKK.",
+    ".KKjTOOHHHHHHHHHHHHHHHHHHHHKKKKKKKKKKKKKKKKKKHKHOHjKK.",
+    ".KKjTOOHOOOOOOOOOOOOOOOOOOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjjjjjjjjjjjjjjjTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbbbbbbbbbbbbbbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbnnnnnnWWCCCCCTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbnnnnnWWWCCCCbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbnnnnWWWCCCCnbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbnnnWWWCCCCnnbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbnnWWWCCCCnnnbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbnWWWCCCCnnnnbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbWWWCCCCdddddbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbWWCCCCddddddbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbCCCCCdddddddbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjCCCCCddddddddbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjCCCCdddddddddbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjCCCddddddddddbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjCCcccccccccccbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHHHHHHHHHHHHHHHHHHHHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOTTTTTTTTTTTTTTTTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOOOOOOOOOOOOOOOOOOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOOOOOOOOOOOOOOOOOOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHHHHHHHHHHHHHHHHHHHHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbnnnnnnnnnnnnbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbnnnnnnnnnnnnbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbnnnnnnnnnnnnbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbnnnnnnnnnnnnbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbddddddddddddbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbdddddddddddCCTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbddddddddddCCCTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbdddddddddCCCbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbddddddddCCCdbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbdddddddCCCddbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbddddddCCCdddbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbdddddCCCddddbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjTOOHOjbdddddCCdddddbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjOOOHOjbbbbbbbbbbbbbbTOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjOOOHOjjjjjjjjjjjjjjjjOHDDDDDDDDDDDDDDDDDDDKHOHjKK.",
+    ".KKjOOOHOOOOOOOOOOOOOOOOOOHDDDDDDDDDDDDDDDDDDDKHHHjKK.",
+    "KKKHJJJHHHHHHHHHHHHHHHHHHHHJJJJJJJJJJJJJJJJJJJJJJJHKKK",
+    "KKHTIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIITHKK",
+    "KKHOOTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTOOJHKK",
+    "KKHOOTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTOOJHKK",
+    "KKHJOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOJJHKK",
+    "KKHHJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJHHKK",
+    "KKKHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHKKK",
+    ".KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.",
+    "..KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.."
+  ] };
+
+  const right = { x: 24, y: 5, rows: [
+    "jjjjjjjjjjjjjjjjjjjjj",
+    "jTTOOOOOOOOOOOOOOOOHj",
+    "jITjjjjjjjjjjjjjjjjHj",
+    "jITjbbbbbbbbbbbbbbjHj",
+    "jITjbnnnnnnnnnnnnbjHj",
+    "jITjbnnnnnnnnnnnnbjHj",
+    "jITjbnnnnnnnnnnnnCjDD",
+    "jITjbnnnnnnnnnnnCCjDD",
+    "jITjbnnnnnnnnnnCCCjDD",
+    "jITjbnnnnnnnnnCCCCjDD",
+    "jITjbddddddddCCCCbjDD",
+    "jITjbdddddddCCCCdbjHj",
+    "jITjbddddddCCCCddbjHj",
+    "jITjbdddddCCCCdddbjHj",
+    "jITjbddddCCCCddddbjHj",
+    "jITjbdddCCCCdddddbjHj",
+    "jITjbccCCCCccccccbjHj",
+    "jHHHHHHHHHHHHHHHHHHHj",
+    "jHTTTTTTTTTTTTTTTTTOj",
+    "jHOOOOOOOOOOOOOOOOOOj",
+    "jHOOOOOOOOOOOOOOOOOOj",
+    "jHHHHHHHHHHHHHHHHHHHj",
+    "jITjbnnnnnnnCCCCCCjHj",
+    "jITjbnnnnnnCCCCCCbjHj",
+    "jITjbnnnnnCCCCCCnbjHj",
+    "jITjbnnnnCCCCCCnnbjHj",
+    "jITjbdddCCCCCCddWbjHj",
+    "jITjbddCCCCCCddWdbjHj",
+    "jITjbdCCCCCCddWddbjHj",
+    "jITjbCCCCCCddWdddbjDD",
+    "jTTjCCCCCCddWddddbjDD",
+    "jTTjCCCCCddWdddddbjDD",
+    "jTTjCCCCccWccccccbjDD",
+    "jTTjCCCccccccccccbjDD",
+    "jTTjCCcccccccccccbjHj",
+    "jTTjCbbbbbbbbbbbbbjHj",
+    "jTTjjjjjjjjjjjjjjjjHj",
+    "jHHHHHHHHHHHHHHHHHHHj",
+    "jjjjjjjjjjjjjjjjjjjjj"
+  ] };
+
+  function dot(x, y, color) {
+    if (color === ".") return;
+    ctx.fillStyle = palette[color];
+    ctx.fillRect(x + 9, y + 9, 1, 1);
+  }
+
+  function paint(part, dx = 0, dy = 0) {
+    part.rows.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++) dot(part.x + i + dx, part.y + j + dy, row[i]);
+    });
+  }
+
+  function span(x, y, width, color) {
+    for (let i = 0; i < width; i++) dot(x + i, y, color);
+  }
+
+  function stretch(part, cx, cy, sx, sy, dx = 0, dy = 0) {
+    if (sx <= 0 || sy <= 0) return;
+    const w = Math.round(part.rows[0].length * sx), h = Math.round(part.rows.length * sy);
+    const x = cx + dx + Math.round((part.x - cx) * sx);
+    const y = cy + dy + Math.round((part.y - cy) * sy);
+    for (let j = 0; j < h; j++) {
+      const row = part.rows[Math.round(j * (part.rows.length - 1) / Math.max(1, h - 1))];
+      for (let i = 0; i < w; i++) dot(x + i, y + j, row[Math.round(i * (row.length - 1) / Math.max(1, w - 1))]);
+    }
+  }
+
+  function pulse(t, start, peak, release, end) {
+    return Math.max(0, Math.min(1, (t - start) / (peak - start), (end - t) / (end - release)));
+  }
+
+  return function(frame = 0) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const t = frame % 72;
+    const open = pulse(t, 12, 25, 36, 56);
+    paint(outer);
+    stretch(right, 44, 24, 1 - open * .39, 1);
+    if (t >= 10 && t <= 48) {
+      for (let y = 9; y <= 39; y++) {
+        if (y > 21 && y < 27) continue;
+        const x = t - Math.round(y / 2);
+        if ((x >= 9 && x <= 19) || (x > 28 + Math.round(6 * open) && x < 40)) {
+          span(x, y, 2, "W");
+        }
+      }
+    }
+    return canvas;
+  };
+})();
+return window_16bit;
+},
+ruler: function(){
+const ruler_16bit = (() => {
+  // 定規　12fps・60コマ
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 73;
+  const ctx = canvas.getContext("2d");
+  const palette = {
+    K: "#2b1626", W: "#fffeff", H: "#78311a", J: "#b44b15",
+    O: "#db7510", T: "#ef9516", G: "#ffbd19", Y: "#ffeb67",
+    I: "#fff0a1", F: "#fff8cd"
+  };
+
+  const rule = { x: -2, y: -2, rows: [
+    "........................................KKKK............",
+    ".......................................KKKKKK...........",
+    "......................................KKKHJKKK..........",
+    ".....................................KKKHYHJKKK.........",
+    "....................................KKKHYFFHJKKK........",
+    "...................................KKKHYFFFFHJKKK.......",
+    "..................................KKKHYHFFFFYHJKK.......",
+    ".................................KKKHYFFHFFYYYHKKK......",
+    "................................KKKHYFFFFFYYYYYHKKK.....",
+    "..............................KKKKHYHFFFFYYYYYYYHKKK....",
+    ".............................KKKKHYFFHFFYYYYYYYYYHKKK...",
+    "............................KKKHHYFFFFHYYYYYYYYYYIHKKK..",
+    "...........................KKKHYFHFFFFYYYYYYYYYYIGGHKKK.",
+    "..........................KKKHYFFFHFFYYYYYYYYYYIGGGGHKKK",
+    ".........................KKKHHJFFFFFYYYYYYYYYYIGGGGTTHKK",
+    "........................KKKHYFHJFFYYYYYYYYYYYIGGGGTHJHKK",
+    ".......................KKKHYFFFHJYYYYYYYYYYYIGGGGTHJJHKK",
+    "......................KKKHHFFFFFHJYYYYYYYYYIGGGGTHJJHHKK",
+    ".....................KKKHYFHFFFYYHJYYYYYYYIGGGGTHJJHHKKK",
+    "....................KKKHYFFFHFYYYYHYYYYYYIGGGGTHJJHHKKK.",
+    "...................KKKHHFFFFFYYYYYYYYYYIIGGGGTHJJHHKKK..",
+    "..................KKKHYFHFFFYYYYYYYYYYIGGGGGTHJJHHKKK...",
+    ".................KKKHYFFFHFYYYYYYYYYYIGGGGGTHJJHHKKK....",
+    "................KKKHHFFFFFHYYYYYYYYYIGGGGTTHJHHHKKK.....",
+    "...............KKKHYFHFFFYYYYYYYYYYIGGGGTHHJHHKKKK......",
+    "..............KKKHYFFFHFYYYYYYYYYYIGGGGTHJJHHKKKK.......",
+    ".............KKKHHJFFFFYYYYYYYYYYIGGGGTHJJHHKKK.........",
+    "............KKKHYFHJFFYYYYYYYYYYIGGGGTHJJHHKKK..........",
+    "..........KKKKHYFFFHJYYYYYYYYYYIGGGGTHJJHHKKK...........",
+    ".........KKKKHHFFFFFHJYYYYYYYYIGGGGTHJJHHKKK............",
+    "........KKKHYFFHFFFYYHJYYYYYYIGGGGTHJJHHKKK.............",
+    ".......KKKHYFFFFHFYYYYHYYYYYIGGGGTHJJHHKKK..............",
+    "......KKKHYHFFFFFYYYYYYYYYYIGGGGTHJJHHKKK...............",
+    ".....KKKHYFFHFFYYYYYYYYYYYIGGGGTHJJHHKKK................",
+    "....KKKHYFFFFHYYYYYYYYYYYIGGGGTHJJHHKKK.................",
+    "...KKKHYFFFFFYHYYYYYYYYYIGGGGTHJHHHKKK..................",
+    "..KKKHYFFFFFYYYYYYYYYYYIGGGGTHJHHKKKK...................",
+    ".KKKHYFFFFFHHHYYYYYYYYIGGGGTHJHHKKKK....................",
+    "KKKHYFFFFFHOOOHYYYYYIIGGGGTHJHHKKK......................",
+    "KKHYFFFFFHOO.OOHYYYIGGGGGTHJHHKKK.......................",
+    "KKHJYFFFHOO...OOHYIGGGGGTHJHHKKK........................",
+    "KKHJJYFYHO.....OHIGGGGTHHJHHKKK.........................",
+    "KKHJJJYYHOO...OOHGGGGTHOJHHKKK..........................",
+    "KKHHJJJYYHOO.OOHGGGGTHJJHHKKK...........................",
+    "KKKHHJJJYYHOOOHGGGGTHJJHHKKK............................",
+    ".KKKHHJJJYYHHHGGGGTHJJHHKKK.............................",
+    "..KKKHHJJOYYIGGGGTHJJHHKKK..............................",
+    "...KKKHHJJOIGGGGTHJHHHKKK...............................",
+    "....KKKHHJJOGGGTHJHHKKKK................................",
+    ".....KKKHHJJOGTHJHHKKKK.................................",
+    "......KKKHHJOOHJHHKKK...................................",
+    ".......KKKHHJOJHHKKK....................................",
+    "........KKKHHJHHKKK.....................................",
+    ".........KKKHHHKKK......................................",
+    "..........KKKKKKK.......................................",
+    "...........KKKKK........................................"
+  ] };
+
+  const shineEdge = { x: 14, y: 10, rows: [
+    "................................II",
+    "...............................III",
+    "..............................IIY.",
+    ".............................IIY..",
+    "............................IIY...",
+    "...........................IIY....",
+    "..........................IIY.....",
+    ".........................IIY......",
+    ".......................IIIY.......",
+    "......................IIIY........",
+    ".....................IIYY.........",
+    "....................IIY...........",
+    "...................IIY............",
+    "..................IIY.............",
+    ".................IIY..............",
+    "................IIY...............",
+    "...............IIY................",
+    "..............IIY.................",
+    ".............IIY..................",
+    "............IIY...................",
+    "...........IIY....................",
+    "..........IIY.....................",
+    ".........IIY......................",
+    ".......IIIY.......................",
+    "......IWIY........................",
+    ".....IWYY.........................",
+    "....IWY...........................",
+    "...IWY............................",
+    "..IWY.............................",
+    ".IWY..............................",
+    "IWY...............................",
+    "WY................................",
+    "Y................................."
+  ] };
+
+  function dot(x, y, color) {
+    if (color === ".") return;
+    ctx.fillStyle = palette[color];
+    ctx.fillRect(x + 11, y + 11, 1, 1);
+  }
+
+
+
+  return function(frame = 0) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const t = frame % 60;
+    const slope = .088 * Math.sin(t * Math.PI / 30);
+    for (const part of [rule, shineEdge]) {
+      part.rows.forEach((row, i) => {
+        const y = part.y + i;
+        for (let j = 0; j < row.length; j++) {
+          const x = part.x + j;
+          const flash = part === shineEdge && t <= 28 && Math.abs(x - 8 - t * 1.5) < 3;
+          dot(x, y + Math.round((x - 25) * slope), flash && row[j] !== "." ? "W" : row[j]);
+        }
+      });
+    }
+    return canvas;
+  };
+})();
+return ruler_16bit;
+},
+mirror: function(){
+const mirror_16bit = (() => {
+  // 鏡　12fps・60コマ
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 71;
+  const ctx = canvas.getContext("2d");
+  const palette = {
+    K: "#281725", D: "#453049", B: "#365480", S: "#719eca",
+    A: "#8fc3ee", C: "#cfedff", W: "#fcffff", H: "#703422",
+    J: "#9c4926", O: "#c36b32", T: "#e99147", I: "#ffc779",
+    F: "#ffe6a9", n: "#a6d8fa"
+  };
+
+  const rim = { x: -2, y: -2, rows: [
+    "..................KKKKKKKK...................",
+    "...............KKKKKKKKKKKKKKK...............",
+    ".............KKKKKKTTTTTOKKKKKKK.............",
+    "...........KKKKKTTIIIIITTTTOJKKKK............",
+    "..........KKKKTIIIIIOOOOOITTTOJKKKK..........",
+    ".........KKKTIIIIOOOOOOOOOOOTTTOKKKK.........",
+    "........KKKTIIIOOOOOHHHHHOOOOOTTOJKKK........",
+    ".......KKKIIIIOFFHHHHHHHHHHHOOOTTOJKKK.......",
+    "......KKKIIIIOFFFHHHHHHHHHHHHHOOTTOJKKK......",
+    "......KKJIIIOFFFHHHHHHHHHHHHHHHOOTOOJKK......",
+    ".....KKKIIIOFFFHHHHHHHHHHHHHHHHHOOTOOKKK.....",
+    "....KKKIIIOFFFHHHHHHHHHHHHHHHHHHHOOTOJKKK....",
+    "....KKJIIOFFFHHHHHHHHHHHHHHHHHHHHHOOOOJKK....",
+    "...KKKIIIFFFHHHHHHHHHHHHHHHHHHHHHHOOTOOKKK...",
+    "...KKJIIFFFHHHHHHHHHHHHHHHHHHHHHHHHOOOOJKK...",
+    "..KKKIIIFFHHHHHHHHHHHHHHHHHHHHHHHHHHOTOJKKK..",
+    "..KKJIIIIIHHHHHHHHHHHHHHHHHHHHHHHHHHOOOOJKK..",
+    "..KKIIIIIHHHHHHHHHHHHHHHHHHHHHHHHHHHHOOOJKK..",
+    ".KKKIIIIIHHHHHHHHHHHHHHHHHHHHHHHHHHHHOTOJKKK.",
+    ".KKJIIIIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOOOOJKK.",
+    ".KKJIIIIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOOOJKK.",
+    ".KKJIIIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOJOJKK.",
+    ".KKIIIIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOJOJKK.",
+    "KKKIIIOHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOJOJKKK",
+    "KKJIIOOHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOJOOJKK",
+    "KKJIIOHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHJOOJKK",
+    "KKJIIOHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHJOOJKK",
+    "KKJIIOHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOJOJKK",
+    "KKJIIOHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOJOJKK",
+    "KKJTIOHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOJOJKK",
+    "KKJOIOHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOJOJKK",
+    "KKHJIIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOJJHKK",
+    "KKHJIIOHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOOJJHKK",
+    "KKKJIIOHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOOOJKKK",
+    ".KKJTIOHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOOOJKK.",
+    ".KKJOIOHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOOOJKK.",
+    ".KKHJTIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOOJHKK.",
+    ".KKHJTIOHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOOOJHKK.",
+    ".KKKJOTOHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOOOJKKK.",
+    "..KKHJTIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHOOJHKK..",
+    "..KKKJOTOHHHHHHHHHHHHHHHHHHHHHHHHHHHOOOJKKK..",
+    "...KKHOTTHHHHHHHHHHHHHHHHHHHHHHHHHHHOOOHKK...",
+    "...KKHJOTOHHHHHHHHHHHHHHHHHHHHHHHHHOOOJHKK...",
+    "...KKKHJOTOHHHHHHHHHHHHHHHHHHHHHHHOOOJHKKK...",
+    "....KKHHOTTHHHHHHHHHHHHHHHHHHHHHHHOOOHHKK....",
+    "....KKKHJOTTHHHHHHHHHHHHHHHHHHHHHOOOJHKKK....",
+    ".....KKKHJOTTHHHHHHHHHHHHHHHHHHHOOTTHKKK.....",
+    "......KKKHJOTTHHHHHHHHHHHHHHHHHOOTTTKKK......",
+    ".......KKHHJOOTHHHHHHHHHHHHHHHOOTTTHKK.......",
+    ".......KKKHHHOOOTHHHHHHHHHHHOOTTTTHKKK.......",
+    "........KKKHHHJOOOOTHHHHHOOOOTTTTHKKK........",
+    ".........KKKKHHHJOOOOOOOOOOOTTTHKKKK.........",
+    "..........KKKKHHHHHHOOOOOHHHTTHKKKK..........",
+    "............KKKKHHHHHHHHHHHHHKKKK............",
+    ".............KKKKKKKHHHHHKKKKKKK.............",
+    "...............KKKKKKKKKKKKKKK...............",
+    "...................KKKKKKK..................."
+  ] };
+
+  const glass = { x: 4, y: 4, rows: [
+    "..............KKKKK..............",
+    "...........KKKBBBBBKKK...........",
+    "..........KBBBBBBBBBBBK..........",
+    "........KKBBBBSSSSSBBBBKK........",
+    ".......KBBBSSSAAAAASSSBBBK.......",
+    "......KBBBSSAAAAAAAAASSBBBK......",
+    ".....KBBSSAAAAnnCCCCAAASSBBK.....",
+    ".....KBSSAAnCCCCCCCCCCAASSBK.....",
+    "....KBSSAAnCWWWWWCCCCCCAASSBK....",
+    "...KBBSAnCCWWWWWCCCCCCCCCASBBK...",
+    "...KBSAnCWWWWWWWCCCCCCCCCCASBK...",
+    "..KBSAACWWWWWWWCCCCCCCCCCnAASBK..",
+    "..KBSAnCWWWWWWCCCCCCCCCCnnnASBK..",
+    "..KSAnCWWWWWWCCCCCCCCCCnnnnnASK..",
+    ".KBSAnCWWWWWWCCCCCCCCCnnnnnnASBK.",
+    ".KBSnCWWWWWWCCCCCCCCCnnnnnCnnSBK.",
+    ".KSAnCWWWWWCCCCCCCCCCnnnnCCCnASK.",
+    ".KSnCWWWWWCCCCCCCCCCnnnnCCCCCnSK.",
+    ".KSnCWWWWWCCCCCCCCCnnnnnCCCCCnSK.",
+    "KBSCWWWWWCCCCCCCCCnnnnnCCCCCCCSBK",
+    "KSACWWWWCCCCCCCCCnnnnnCCCCCCCCASK",
+    "KSnCWWWCCCCCCCCCnnnnnCCCCCCCCCnSK",
+    "KSnCWWWCCCCCCCCnnnnnCCCCCCCCCnnSK",
+    "KSnCWWCCCCCCCCnnnnnnCCCCCCCCCnnSK",
+    "KSnCWCCCCCCCCnnnnnnCCCCCCCCCnnnSK",
+    "KSnCCCCCCCCCnnnnnnCCCCCCCCCnnnnSK",
+    "KSnCCCCCCCCnnnnnnCCCCCCCCCCnnnnSK",
+    ".KnCCCCCCCCnnnnnCCCCCCCCCCnnnnnK.",
+    ".KSCCCCCCCnnnnnCCCCCCCCCCnnnnnSK.",
+    ".KSnCCCCCnnnnnnCCCCCCCCCnnnnnnSK.",
+    ".KSnCCCCnnnnnnCCCCCCCCCnnnnnnnSK.",
+    "..KnnCCnnnnnnCCCCCCCCCnnnnnnnnK..",
+    "..KSnCnnnnnnCCCCCCCCCCnnCCnnnSK..",
+    "..KSnnnnnnnCCCCCCCCCCnnCCWWnnSK..",
+    "...KSnnnnnnCCCCCCCCCnnCCWWWnSK...",
+    "...KSnnnnnCCCCCCCCCnnCCWWWnnSK...",
+    "....KSnnnCCCCCCCCCnnCCWWWnnSK....",
+    ".....KSnnnCCCCCCCnnCCWWWnnSK.....",
+    ".....KSnnnnCCCCCCnCCWWWnnnSK.....",
+    "......KSnnnnnCCCnCCCWWnnnSK......",
+    ".......KSSnnnnCnnCCnnnnSSK.......",
+    "........KKSnnnnnnnnnnnSKK........",
+    "..........KSSSnnnnnSSSK..........",
+    "...........KKKSSSSSKKK...........",
+    "..............KKKKK.............."
+  ] };
+
+  function dot(x, y, color) {
+    if (color === ".") return;
+    ctx.fillStyle = palette[color];
+    ctx.fillRect(x + 15, y + 9, 1, 1);
+  }
+
+  function paint(part, dx = 0, dy = 0) {
+    part.rows.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++) dot(part.x + i + dx, part.y + j + dy, row[i]);
+    });
+  }
+
+  function reflect(part, lineX, dy = 0) {
+    part.rows.forEach((row, j) => {
+      const y = part.y + j;
+      for (let i = 0; i < row.length; i++) {
+        const x = part.x + i;
+        const d = x + Math.round(y / 2) - lineX;
+        const c = row[i];
+        if (c === "." || c === "K" || c === "D") continue;
+        if (d >= 0 && d <= 2) dot(x, y + dy, d === 2 ? "C" : "W");
+      }
+    });
+  }
+
+  return function(frame = 0) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const t = frame % 60;
+    paint(rim);
+    paint(glass);
+    if (t >= 5 && t < 38) {
+      const stripe = Math.round(6 + 1.62 * (t - 5));
+      reflect(glass, stripe);
+      reflect(glass, stripe + 6);
+    }
+    return canvas;
+  };
+})();
+return mirror_16bit;
 },
 };
 for (const k in SPRITES) SPRITES[k] = SPRITES[k]();

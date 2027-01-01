@@ -25,26 +25,26 @@
     { name: 'よふかしコウモリ', art: 'bat', hp: 42, hit: [6, 9, 4] },
     { name: 'いたずらゴブリン', art: 'goblin', hp: 47, hit: [6, 9], trait: 'steal' },
     { name: '森のぬしオーク', art: 'orc', hp: 66, hit: [8, 6, 14] },
-    { name: 'カタカタガイコツ', art: 'skeleton', hp: 200, hit: [9, 14] },
-    { name: 'ぐるぐるミイラ', art: 'mummy', hp: 250, hit: [9, 11, 15], trait: 'lock' },
-    { name: 'すなばのヘビ', art: 'snake', hp: 270, hit: [8, 8, 20] },
-    { name: 'おきぬけゾンビ', art: 'zombie', hp: 280, hit: [12, 14], trait: 'regen' },
-    { name: 'ランプの精', art: 'lamp_djinn', hp: 440, hit: [13, 9, 21], trait: 'drain' },
-    { name: 'しっとりカッパ', art: 'kappa_yokai', hp: 780, hit: [18, 20], trait: 'steal' },
-    { name: 'さまようゴースト', art: 'ghost', hp: 960, hit: [13, 21, 11] },
-    { name: 'そらとぶエイ', art: 'manta', hp: 1045, hit: [13, 13, 29] },
-    { name: 'からめとりグモ', art: 'starspider', hp: 1165, hit: [14, 14, 21], trait: 'lock' },
-    { name: '九尾のきつね', art: 'kyubi_fox', hp: 1670, hit: [19, 12, 19, 31], trait: 'drain' },
-    { name: 'あかおに', art: 'akaoni_club', hp: 1650, hit: [21, 18, 32], trait: 'armor' },
-    { name: '影のしかくにん', art: 'assassin', hp: 1850, hit: [13, 13, 43] },
-    { name: 'ネクロマンサー', art: 'necromancer', hp: 1965, hit: [20, 23], trait: 'regen' },
-    { name: 'いにしえの竜', art: 'elderdragon', hp: 2275, hit: [20, 16, 33], trait: 'armor' },
-    { name: '聖騎士レオン', art: 'paladin', hp: 3250, hit: [25, 23, 18, 41], trait: 'armor' },
-    { name: '堕ちた天使', art: 'fallenangel', hp: 2900, hit: [26, 32, 23], trait: 'regen', curse: ['half', ''] },
-    { name: 'やみの召喚士', art: 'summoner', hp: 2700, hit: [24, 33], trait: 'lock', curse: ['seal', ''] },
-    { name: '大あくま', art: 'archdemon', hp: 3500, hit: [28, 22, 39], trait: 'steal', curse: ['line', 'line', ''] },
-    { name: '虚空の覇者', art: 'voidboss', hp: 4400, hit: [24, 24, 40], trait: 'drain', curse: ['cap'] },
-    { name: '塔の魔王', art: 'demonlord', hp: 5700, hit: [24, 30, 18, 41], trait: 'lock', forms: [['half', ''], ['seal', 'line'], ['half', 'seal', 'line', '']] },
+    { name: 'カタカタガイコツ', art: 'skeleton', hp: 135, hit: [9, 14] },
+    { name: 'ぐるぐるミイラ', art: 'mummy', hp: 165, hit: [9, 11, 15], trait: 'lock' },
+    { name: 'すなばのヘビ', art: 'snake', hp: 210, hit: [8, 8, 20] },
+    { name: 'おきぬけゾンビ', art: 'zombie', hp: 220, hit: [12, 14], trait: 'regen' },
+    { name: 'ランプの精', art: 'lamp_djinn', hp: 320, hit: [13, 9, 21], trait: 'drain' },
+    { name: 'しっとりカッパ', art: 'kappa_yokai', hp: 360, hit: [18, 20], trait: 'steal' },
+    { name: 'さまようゴースト', art: 'ghost', hp: 455, hit: [13, 21, 11] },
+    { name: 'そらとぶエイ', art: 'manta', hp: 560, hit: [13, 13, 29] },
+    { name: 'からめとりグモ', art: 'starspider', hp: 640, hit: [14, 14, 21], trait: 'lock' },
+    { name: '九尾のきつね', art: 'kyubi_fox', hp: 850, hit: [19, 12, 19, 31], trait: 'drain' },
+    { name: 'あかおに', art: 'akaoni_club', hp: 770, hit: [21, 18, 32], trait: 'armor' },
+    { name: '影のしかくにん', art: 'assassin', hp: 970, hit: [13, 13, 43] },
+    { name: 'ネクロマンサー', art: 'necromancer', hp: 1080, hit: [20, 23], trait: 'regen' },
+    { name: 'いにしえの竜', art: 'elderdragon', hp: 1200, hit: [20, 16, 33], trait: 'armor' },
+    { name: '聖騎士レオン', art: 'paladin', hp: 1620, hit: [25, 23, 18, 41], trait: 'armor' },
+    { name: '堕ちた天使', art: 'fallenangel', hp: 1450, hit: [26, 32, 23], trait: 'regen', curse: ['half', ''] },
+    { name: 'やみの召喚士', art: 'summoner', hp: 1600, hit: [24, 33], trait: 'lock', curse: ['seal', ''] },
+    { name: '大あくま', art: 'archdemon', hp: 1980, hit: [28, 22, 39], trait: 'steal', curse: ['line', 'line', ''] },
+    { name: '虚空の覇者', art: 'voidboss', hp: 2100, hit: [24, 24, 40], trait: 'drain', curse: ['cap'] },
+    { name: '塔の魔王', art: 'demonlord', hp: 2450, hit: [24, 30, 18, 41], trait: 'lock', forms: [['half', ''], ['seal', 'line'], ['half', 'seal', 'line', '']] },
   ];
   const SIZE = 5, CH = S => S.floor / SIZE | 0;   // 1章の戦いの数／いまの章（0から）
   // 敵のくせ
@@ -69,17 +69,17 @@
   const capOf = S => Math.round(FOES[S.floor].hp * CAP);
   const form = S => { const F = FOES[S.floor], n = F.forms?.length || 1; return Math.min(n - 1, Math.max(0, n - Math.ceil(S.foe.hp * n / F.hp))); };   // いまの姿（0から）
   const wall = S => { const F = FOES[S.floor], n = F.forms?.length || 1; return Math.floor(F.hp * (n - 1 - form(S)) / n); };      // この回に減らせる下限のHP
-  const curse = S => { const F = FOES[S.floor], l = F.forms ? F.forms[form(S)] : F.curse; return l ? l[S.foe.turn % l.length] : ''; };
+  const curse = S => { const F = FOES[S.floor], l = F.forms ? F.forms[form(S)] : F.curse, k = l ? l[S.foe.turn % l.length] : ''; return k === 'line' && !tall(S) ? 'half' : k; };      // もともと中段だけなら、ならびふうじは「こうげき半分」に変わる
   const sealed = (S, i) => curse(S) === 'seal' && S.foe.turn % 3 === i;
   const locked = (S, i) => (trait(S) === 'lock' || curse(S) === 'seal') && S.foe.turn % 3 === i;
   const mask = (S, g3 = grid(S)) => curse(S) === 'seal' ? g3.map(r => r.map((id, i) => sealed(S, i) ? null : id)) : g3;      // ふうじられたリールを抜いた出目
   const kills = (S, o) => o.atk >= S.foe.hp && !wall(S);
   const MULT = [0, 1, 3, 6];      // 同じ絵柄が1・2・3個のときの倍率
-  const SIDE = [0, 0, 0, 6];      // 中段以外の並び。3つそろったときだけ効く
-  // 並び（左・中・右のリールで使う段。0=中 1=上 2=下）：中段・上段・下段・斜め2本
-  const LINES = [[0, 0, 0], [1, 1, 1], [2, 2, 2], [1, 0, 2], [2, 0, 1]];
-  // 章ごとの成長：有効な並びの数（3段→斜め）／仲間の上限／フィーバーの倍率
-  const GROW = [1, 3, 5, 5, 5], PARTY = [3, 3, 3, 4, 4], BOOST = [2, 2, 2, 2, 3];
+  const SIDE = [0, 0, 0, 4];      // 中段以外の並び。3つそろったときだけ効く
+  // 並び（左・中・右のリールで使う段。0=中 1=上 2=下）：中段・上段・下段・斜め2本・山と谷
+  const LINES = [[0, 0, 0], [1, 1, 1], [2, 2, 2], [1, 0, 2], [2, 0, 1], [2, 0, 2], [1, 0, 1]], KLINES = LINES.slice(0, 5);      // KLINES＝大魔王戦の並び
+  // 章ごとの成長：仲間の上限／フィーバーの倍率
+  const PARTY = [3, 3, 3, 4, 4], BOOST = [2, 2, 2, 2, 3];
   const REROLL = 4;               // 2回目からの回し直しに使うコイン。同じ戦いで使うたびに、この分ずつ上がる
   const GAUGE = 5, FEVER = 3;     // ゲージ満タンの数／フィーバーの回転数
   const PURSE = 99;                // コインを持てる数
@@ -95,9 +95,10 @@
     crowd: { name: 'にぎやか隊', art: 'bell', hint: 'ちがう仲間をたくさん集める' },
     seven: { name: 'セブンの申し子', art: '<i class="red7">7</i>', hint: 'ドクロ使いと大金持ちを両方完成させると、進化する' },
     pure:  { name: '剣一本', art: 'ironsword', hint: 'いらない絵柄をけずる' },
+    wide:  { name: '三段リール', art: 'window', hint: 'リールを3段にして、たくさんの並びをそろえる' },
     life:  { name: 'いのちの泉', art: 'healthpotion', hint: 'あふれるほど回復する' },
   };
-  const T = { skull3: 14, weak: .3, rich: .02, richMax: 1.5, interest: .2, interestMax: 10, magnet: .7, solo: 2, soloHit: .5, soloFaces: 1, crowd: .15, juke: 2, rainbow: 1, bulb: .02, bulbMax: 25, twin: 80, pure: .1, spill: 2, full: .5, spring: 2 };   // お宝の強さ
+  const T = { skull3: 14, weak: .3, rich: .02, richMax: 1.5, interest: .2, interestMax: 10, magnet: .7, solo: 3, soloHit: 1, soloFaces: 2, crowd: .15, juke: 2, rainbow: 1, bulb: .02, bulbMax: 25, twin: 80, pure: .1, spill: 2, full: .5, spring: 2 };   // お宝の強さ
   const EVOLVE = { to: 'seven', from: ['skull', 'rich'] };      // from を両方そろえると to に進化し、そのお宝3つをまとめてもらう。to のお宝は、ふだんは並ばない
   const pc = n => Math.round(n * 100) + '%';
   // text＝説明、now＝いまの効き目（あるものだけ）、get＝手に入れた瞬間に起きること
@@ -120,6 +121,9 @@
     spear:    { name: '一本気の槍', art: 'spear', build: 'pure', text: `リールから絵柄を1種類なくすごとに、攻撃+${pc(T.pure)}（仲間は数えない）`, now: S => '+' + pc(pure(S)) },
     scissors: { name: '思いきりバサミ', art: 'scissors', build: 'pure', text: '「1つへらす」で、いちどに2個までへらせる' },
     axe:      { name: 'ひるませる斧', art: 'axe', build: 'pure', text: '中段に剣が3つそろうと、その回は敵が攻撃できない' },
+    window:   { name: 'のぞき窓', art: 'window', build: 'wide', text: 'リールが3段に。上段と下段も、3つそろうと4倍' },
+    ruler:    { name: 'ななめ定規', art: 'ruler', build: 'wide', text: 'リールが3段に。斜め2本も、3つそろうと4倍' },
+    mirror:   { name: 'あわせ鏡', art: 'mirror', build: 'wide', text: 'リールが3段に。山の形と谷の形の並びも、3つそろうと4倍' },
     herb:     { name: 'あふれる薬草', art: 'herb', build: 'life', text: `HPが満タンをこえたぶんの回復が、${T.spill}倍の攻撃になる` },
     fountain: { name: '命のふんすい', art: 'fountain', build: 'life', text: `回復が2個ふえる。HPが満タンなら、回復の強さが${T.spring}倍`, get: S => S.bag.heal += 2 },
     black:    { name: '黒い7', art: '<i class="red7 black7">7</i>', text: 'ドクロが7の代わりにもなる。ただし、中段のドクロの痛さは2倍。ドクロをふやせるようになる' },   // 大魔王のお宝。はじめの1つにだけ並ぶ
@@ -214,13 +218,14 @@
   }
   // 3段×3本の出目。S.reels が中段、S.top と S.bot が上段と下段
   const grid = S => [S.reels, S.top, S.bot];
-  const open = S => LINES.slice(0, curse(S) === 'line' ? 1 : GROW[CH(S)]);      // いま有効な並び
+  const tall = S => own(S, 'wide') > 0;                    // リールが3段か
+  const open = S => curse(S) === 'line' ? [0] : [0, ...has(S, 'window') ? [1, 2] : [], ...has(S, 'ruler') ? [3, 4] : [], ...has(S, 'mirror') ? [5, 6] : []];      // いま有効な並び（LINES の番号）
   function outcome(S, g3 = grid(S)) {
     const x = S.fever ? BOOST[CH(S)] : 1, o = { atk: 0, def: 0, heal: 0, coin: 0, self: 0, bell: 0, joins: 0, best: 1, as: null, jackpot: false, hits: [], skulls: 0, weak: 1, stun: false, spill: 0, team: 0 };
     g3 = mask(S, g3);
     let big = 0;      // 777など、ほかの効果で増えないダメージ
-    open(S).forEach((rows, l) => {
-      const g = groups(rows.map((r, i) => g3[r][i]), S), m = l ? SIDE : MULT;
+    open(S).forEach(l => {
+      const rows = LINES[l], g = groups(rows.map((r, i) => g3[r][i]), S), m = l ? SIDE : MULT;
       if (!l) {
         o.as = g.as; o.skulls = g3[0].filter(id => id === 'skull').length;
         if (has(S, 'black') && !armed(S)) o.self += 2 * o.skulls * power(S, 'skull');
@@ -346,7 +351,7 @@
   }
   function kingLook(k) {
     const g = kgrid(k), hits = [];
-    LINES.forEach((rows, l) => { if (rows.every((r, i) => g[r][i] === 'seven')) hits.push({ l, n: 3, id: 'seven' }); });
+    KLINES.forEach((rows, l) => { if (rows.every((r, i) => g[r][i] === 'seven')) hits.push({ l, n: 3, id: 'seven' }); });
     const skulls = k.reels.filter(id => id === 'skull').length;
     return { hits, lines: hits.length, skulls, pain: KING.pain[skulls] };
   }
@@ -366,5 +371,5 @@
     if (d?.v === 1 && d.phase !== 'win' && d.phase !== 'lose') for (const k of ['bag', 'up', 'party', 'coin']) if (d[k]) S[k] = d[k];
     return S;
   }
-  globalThis.Core = { KING, KFACES, kingStart, kingSpin, kingReroll, kingLook, kingHit, call, welcome, farewell, wild, BUILD, EVOLVE, rest, GEM, T, has, kind, amp, pals, PURSE, due, prepare, takeGem, style, blow, cutSize, SYM, ALLY, FOES, MULT, SIDE, LINES, GROW, open, grid, REROLL, GAUGE, FEVER, PARTY, BOOST, REST, VIGOR, GEAR, SIZE, CH, TRAIT, trait, CURSE, curse, form, wall, sealed, mask, kills, locked, retry, load, info, power, faces, pick, newGame, hit, spin, cost, canReroll, reroll, groups, outcome, resolve, canReward, reward };
+  globalThis.Core = { KING, KFACES, kingStart, kingSpin, kingReroll, kingLook, kingHit, call, welcome, farewell, wild, BUILD, EVOLVE, rest, GEM, T, has, kind, amp, pals, PURSE, due, prepare, takeGem, style, blow, cutSize, SYM, ALLY, FOES, MULT, SIDE, LINES, KLINES, tall, open, grid, REROLL, GAUGE, FEVER, PARTY, BOOST, REST, VIGOR, GEAR, SIZE, CH, TRAIT, trait, CURSE, curse, form, wall, sealed, mask, kills, locked, retry, load, info, power, faces, pick, newGame, hit, spin, cost, canReroll, reroll, groups, outcome, resolve, canReward, reward };
 }

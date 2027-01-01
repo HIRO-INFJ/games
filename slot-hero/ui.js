@@ -98,7 +98,7 @@ async function roll(el, c, pool, ms, n) {
   await play(s, [at(n), at(0)], { duration: ms, easing: ms > 2000 ? 'cubic-bezier(.1,.75,.25,1)' : 'cubic-bezier(.2,.6,.3,1.04)' });
 }
 // そろった絵柄を光らせ、3つそろった並びに線を引く
-const ROW = [1, 0, 2], LINE = ['中段', '上段', '下段', '斜め', '斜め'];
+const ROW = [1, 0, 2], LINE = ['中段', '上段', '下段', '斜め', '斜め', '山形', '谷形'];
 function light(hits) {
   document.querySelectorAll('.hot').forEach(e => e.classList.remove('hot'));
   const g3 = C.mask(S); let d = '';
@@ -138,7 +138,7 @@ function render() {
   $('coin').innerHTML = `${art('coin')} ${view.coin}`;
   $('plan').innerHTML = `次の攻撃<b>${choose ? C.blow(S, C.outcome(S)) : C.hit(S)}</b>`;
   $('party').innerHTML = S.party.map(p => `<div>${art(p.id)}<small>Lv${p.lv}</small></div>`).join('') || '<div class="none">ベルを2つそろえると仲間が来る</div>';
-  document.body.classList.toggle('fever', S.fever > 0); document.body.classList.toggle('rows3', C.GROW[C.CH(S)] > 1);
+  document.body.classList.toggle('fever', S.fever > 0); document.body.classList.toggle('rows3', C.tall(S));
   light(choose ? C.outcome(S).hits : []);
   $('gauge').innerHTML = S.fever ? `<span>フィーバー中！</span><b>あと${S.fever}回転　効果${C.BOOST[C.CH(S)]}倍${C.has(S, 'crow') ? '' : '・ドクロなし'}</b>` : '<span>フィーバーまで</span>' + Array.from({ length: C.GAUGE }, (_, i) => `<i class="${i < S.gauge ? 'on' : ''}"></i>`).join('');
   $('gems').innerHTML = S.gems.map(g => `<button data-g="${g}" aria-label="${C.GEM[g].name}">${pic(C.GEM[g].art)}</button>`).join('') || '<span>まだない</span>';
@@ -156,8 +156,8 @@ function render() {
   if (choose) {
     const o = C.outcome(S), kill = C.kills(S, o), b = C.blow(S, o), t = Math.max(0, b - o.def) + o.self;
     const parts = Object.keys(KIND).filter(k => o[k] && !(k === 'bell' && !o.joins)).map(k => k === 'bell' ? '仲間が来る！' : `${KIND[k]} ${o[k]}`);
-    $('say').innerHTML = `<em>${o.jackpot ? '777！' : parts.join('　') || 'なにも起きない'}</em><br>${kill ? 'これで倒せる！' : o.atk >= S.foe.hp - C.wall(S) ? '魔王の姿が変わる！' : o.stun ? '敵はひるむ！' : `受けるダメージ ${t}`}　${S.free ? `リールを押すと${C.GROW[C.CH(S)] > 1 ? '縦1本' : '1本'}回し直せる（無料）` : S.coin >= C.cost(S) ? `回し直しはコイン${C.cost(S)}枚` : ''}`;
-  } else $('say').innerHTML = C.curse(S) ? `<em>のろい「${C.CURSE[C.curse(S)].name}」</em><br>この回は、${C.CURSE[C.curse(S)].text(S)}` : S.fever ? `<em>効果${C.BOOST[C.CH(S)]}倍のチャンス！</em>` : ['そろえるほど強くなる。2つで3倍、3つで6倍', '中段は2つから。上段・下段は3つで6倍', '中段は2つから。上段・下段・斜めは3つで6倍'][C.open(S).length >> 1];
+    $('say').innerHTML = `<em>${o.jackpot ? '777！' : parts.join('　') || 'なにも起きない'}</em><br>${kill ? 'これで倒せる！' : o.atk >= S.foe.hp - C.wall(S) ? '魔王の姿が変わる！' : o.stun ? '敵はひるむ！' : `受けるダメージ ${t}`}　${S.free ? `リールを押すと${C.tall(S) ? '縦1本' : '1本'}回し直せる（無料）` : S.coin >= C.cost(S) ? `回し直しはコイン${C.cost(S)}枚` : ''}`;
+  } else $('say').innerHTML = C.curse(S) ? `<em>のろい「${C.CURSE[C.curse(S)].name}」</em><br>この回は、${C.CURSE[C.curse(S)].text(S)}` : S.fever ? `<em>効果${C.BOOST[C.CH(S)]}倍のチャンス！</em>` : C.tall(S) ? `中段は2つから。ほかの${C.open(S).length - 1}本は3つで4倍` : 'そろえるほど強くなる。2つで3倍、3つで6倍';
 }
 const sync = () => { view = { hp: S.hp, foe: S.foe.hp, coin: S.coin }; render(); };
 
@@ -168,8 +168,8 @@ const isReach = two => { const g = C.groups(two, S); return g.as ? true : two[0]
 function reachCount(skip) {
   if ([0, 1, 2].some(i => C.sealed(S, i))) return 0;      // 3つそろわない回は、あおらない
   const g3 = C.grid(S); let main = 0, side = 0;
-  C.open(S).forEach((rows, l) => {
-    const two = rows.map((r, i) => g3[r][i]).filter((_, i) => i !== skip), g = C.groups(two, S);
+  C.open(S).forEach(l => {
+    const two = C.LINES[l].map((r, i) => g3[r][i]).filter((_, i) => i !== skip), g = C.groups(two, S);
     if (!l) main = isReach(two) ? 1 : 0; else if (two.every(x => C.wild(S, x)) || Object.keys(g.n).some(id => good(id) && g.n[id] === 2)) side++;
   });
   return main || side > 1 ? main + side : 0;
@@ -316,10 +316,11 @@ function treasure() {        // 3つから1つ。選ぶ→確定の2段階
   let sel; const ok = $('ok');
   D.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { sel?.setAttribute('aria-pressed', false); sel = b; b.setAttribute('aria-pressed', true); b.scrollIntoView({ block: 'nearest' }); ok.disabled = false; ok.textContent = `${C.GEM[b.dataset.g].name}をもらう`; });
   ok.onclick = async () => {
-    const g = sel?.dataset.g, was = S.evo; if (!g || !C.takeGem(S, g)) return;
+    const g = sel?.dataset.g, was = S.evo, low = !C.tall(S); if (!g || !C.takeGem(S, g)) return;
     for (const x of S.gems) if (!rec.gems.includes(x)) rec.gems.push(x);
     D.close(); SE.ally(); save(); sync(); reels.forEach((r, i) => still(r, col(i), C.faces(S)));
     const b = C.GEM[g].build;
+    if (low && C.tall(S)) { busy = true; render(); burst(160); SE.fever(); buzz([40, 30, 90]); shake($('cab')); await banner('リールが\n3段に！', 1900); busy = false; render(); }
     if (b && count(b) === 3) { busy = true; render(); burst(180); SE.fever(); buzz([50, 40, 50, 40, 150]); await banner(`${C.BUILD[b].name}\n完成！`, 1900); busy = false; render(); }
     if (S.evo && !was) return evolved();
     phase();
@@ -342,10 +343,10 @@ function book() {            // 図鑑：見つけたお宝と、クリアした
   open(`<h2>お宝図鑑</h2><p>お宝 ${rec.gems.length} / ${allGems()}　クリアした遊び方 ${n} / ${B.length}</p>${B.map(b => `<h3 class="bk">${pic(C.BUILD[b].art)} ${C.BUILD[b].name}${rec.builds[b] ? `<em>👑 ${rec.builds[b]}回転</em>` : ''}</h3><p class="bh">${C.BUILD[b].hint}</p><div class="gems3">${Object.keys(C.GEM).filter(g => C.GEM[g].build === b).map(g => rec.gems.includes(g) ? `<div>${gemInfo(g)}</div>` : '<div class="un">？？？　まだ見つけていない</div>').join('')}</div>`).join('')}<h3 class="bk">${rec.king ? `👑 大魔王のお宝<em>${rec.king}回たおした</em>` : '？？？'}</h3><p class="bh">${rec.king ? '冒険のはじめに、1つめのお宝として選べる' : '塔の魔王に勝ったあと、なにかが起きることがある'}</p><div class="gems3">${rec.gems.includes('black') ? `<div class="dark">${gemInfo('black')}</div>` : '<div class="un">？？？　まだ見つけていない</div>'}</div><button class="main" data-k="Space">とじる</button>`);
   D.querySelector('.main').onclick = () => { D.close(); phase(); };
 }
-async function grown() {   // リールが育った
+async function grown() {   // 章が進んで強くなった
   busy = true; render(); reels.forEach((r, i) => still(r, col(i), C.faces(S))); await sleep(350);
   burst(160); SE.fever(); buzz([40, 30, 90]); shake($('cab'));
-  await banner(['', 'リールが\n3段に！', '斜めも\nそろう！', '仲間が\n4人に！', 'フィーバー\n3倍に！'][C.CH(S)], 1900);
+  await banner(['', '剣・盾・薬が\n強くなった！', '剣・盾・薬が\n強くなった！', '仲間が\n4人に！', 'フィーバー\n3倍に！'][C.CH(S)], 1900);
   busy = false; render();
 }
 // ---- 物語 ----
@@ -391,7 +392,7 @@ K.onclick = () => { wake(); next(); };
 const records = () => `<h3>これまでの記録</h3><p style="text-align:start">クリア ${rec.wins}回　最短 ${rec.best ? rec.best + '回転' : 'まだなし'}　最大ダメージ ${rec.max}<br>出会った仲間 ${rec.met.length} / ${Object.keys(C.ALLY).length}　${Object.keys(C.ALLY).map(k => rec.met.includes(k) ? art(k) : '？').join(' ')}<br>見つけたお宝 ${rec.gems.length} / ${allGems()}　クリアした遊び方 ${Object.keys(rec.builds).length} / ${Object.keys(C.BUILD).length}</p>`;
 $('help').onclick = () => {
   if (busy) return;
-  open(`<h2>遊び方</h2><ul><li>回して、出た絵柄で戦う。全5章、章ごとに5戦。塔の魔王に勝てばクリア。</li><li>負けても同じ敵からやり直せる。途中でやめても続きから遊べる。</li><li>同じ絵柄は2つで3倍、3つで6倍の効果。</li><li>第2章からリールが3段、第3章からは斜めもそろう。上段・下段・斜めは3つそろったときだけ効く。ドクロが痛いのは中段だけ。</li><li>止まったリールを押すと回し直せる。戦いごとに1回無料、そのあとはコイン。同じ戦いで使うほど高くなる。</li><li>名前の下に「くせ」が出る敵もいる。「からめとり」の敵は、暗くなったリールを回し直せない。</li><li>第5章の敵は「のろい」を使う（むらさきの札）。こうげき半分、リール1本が効かない、中段しかそろわない、1回のダメージに上限がある、の4つ。回すたびに入れかわり、のろいのない回もある。塔の魔王は、HPが減ると2回姿を変える。</li><li>お宝は、旅のはじめと、各章の途中、ボスのあとに1つずつもらえる。同じしるしを3つ集めると遊び方が完成。3つのうち1つは、集めかけのしるしが出やすい。</li><li>${C.EVOLVE.from.map(k => C.BUILD[k].name).join('と')}を、1回の冒険で両方完成させると、${C.BUILD[C.EVOLVE.to].name}に進化する。お宝も3つまとめてもらえる。</li><li>コインは${C.PURSE}枚まで持てる。</li><li>${art('bell')}を2つそろえると仲間スロットが回る。仲間は3人（第4章から4人）まで、同じ仲間や満員のあとはレベルアップ。</li><li>新しい仲間は、見送ってもいい（コイン+2）。仲間がふえるほど、ほかの絵柄は出にくくなる。</li><li>${art('seven')}はどの絵柄にも化ける。777は大当たり。</li><li>そろえるとゲージがたまり、満タンで${C.FEVER}回転のフィーバー。</li><li>回転中に台を押すと早送り。</li><li class="kbd">キーボード：スペースで回す・決める・早送り、1〜3でリールの回し直し。ほかの場面では、ボタンに出ている数字を押す。</li></ul>${records()}<button class="main" data-k="Space">とじる</button><button class="sub" id="bk" data-k="4">お宝図鑑</button>${$('title').hidden ? '<button class="sub" id="reread" data-k="3">この章のお話を読み返す</button><button class="sub" id="home" data-k="0">タイトルへ</button>' : ''}`);
+  open(`<h2>遊び方</h2><ul><li>回して、出た絵柄で戦う。全5章、章ごとに5戦。塔の魔王に勝てばクリア。</li><li>負けても同じ敵からやり直せる。途中でやめても続きから遊べる。</li><li>同じ絵柄は2つで3倍、3つで6倍の効果。</li><li>しるし「${C.BUILD.wide.name}」のお宝を取ると、リールが3段になる。1つ取るごとに、そろう並びが2本ずつふえる。中段以外の並びは、3つそろうと4倍。ドクロが痛いのは中段だけ。</li><li>止まったリールを押すと回し直せる。戦いごとに1回無料、そのあとはコイン。同じ戦いで使うほど高くなる。</li><li>名前の下に「くせ」が出る敵もいる。「からめとり」の敵は、暗くなったリールを回し直せない。</li><li>第5章の敵は「のろい」を使う（むらさきの札）。こうげき半分、リール1本が効かない、中段しかそろわない、1回のダメージに上限がある、の4つ。回すたびに入れかわり、のろいのない回もある。塔の魔王は、HPが減ると2回姿を変える。</li><li>お宝は、旅のはじめと、各章の途中、ボスのあとに1つずつもらえる。同じしるしを3つ集めると遊び方が完成。3つのうち1つは、集めかけのしるしが出やすい。</li><li>${C.EVOLVE.from.map(k => C.BUILD[k].name).join('と')}を、1回の冒険で両方完成させると、${C.BUILD[C.EVOLVE.to].name}に進化する。お宝も3つまとめてもらえる。</li><li>コインは${C.PURSE}枚まで持てる。</li><li>${art('bell')}を2つそろえると仲間スロットが回る。仲間は3人（第4章から4人）まで、同じ仲間や満員のあとはレベルアップ。</li><li>新しい仲間は、見送ってもいい（コイン+2）。仲間がふえるほど、ほかの絵柄は出にくくなる。</li><li>${art('seven')}はどの絵柄にも化ける。777は大当たり。</li><li>そろえるとゲージがたまり、満タンで${C.FEVER}回転のフィーバー。</li><li>回転中に台を押すと早送り。</li><li class="kbd">キーボード：スペースで回す・決める・早送り、1〜3でリールの回し直し。ほかの場面では、ボタンに出ている数字を押す。</li></ul>${records()}<button class="main" data-k="Space">とじる</button><button class="sub" id="bk" data-k="4">お宝図鑑</button>${$('title').hidden ? '<button class="sub" id="reread" data-k="3">この章のお話を読み返す</button><button class="sub" id="home" data-k="0">タイトルへ</button>' : ''}`);
   $('bk').onclick = book;
   if ($('reread')) $('reread').onclick = async () => { D.close(); const c = C.CH(S) * C.SIZE; for (let f = c; f <= Math.min(S.told, c + 4); f++) if (Tale.STORY[f]) await talk(f); await leave(); phase(); };
   if ($('home')) $('home').onclick = showTitle;
@@ -436,7 +437,7 @@ async function kroll(i, ms, n, hype) {
   await roll(kr[i], kcol(k, i), C.KFACES, 2600, 34); on = false; document.body.classList.remove('reach'); kr[i].classList.remove('last');
 }
 // あと1本で何本そろうか。とどめになるか、3本以上のときだけ盛り上げる
-const khype = skip => { const g = [S.k.reels, S.k.top, S.k.bot], n = C.LINES.filter(w => w.every((r, i) => i === skip || g[r][i] === 'seven')).length; return n && n >= S.k.foe ? 'とどめの\nリーチ！' : n >= 3 ? '激アツリーチ！' : ''; };
+const khype = skip => { const g = [S.k.reels, S.k.top, S.k.bot], n = C.KLINES.filter(w => w.every((r, i) => i === skip || g[r][i] === 'seven')).length; return n && n >= S.k.foe ? 'とどめの\nリーチ！' : n >= 3 ? '激アツリーチ！' : ''; };
 let tapAt = 0; for (const t of ['keydown', 'pointerdown']) addEventListener(t, () => { tapAt = Date.now(); }, true);
 async function kingStop() {      // 止まったあと、少しだけ「これで決まり」を押せなくして、連打で決まらないようにする
   const o = C.kingLook(S.k); klight(o);
