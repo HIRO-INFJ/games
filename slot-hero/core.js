@@ -75,7 +75,7 @@
   const mask = (S, g3 = grid(S)) => curse(S) === 'seal' ? g3.map(r => r.map((id, i) => sealed(S, i) ? null : id)) : g3;      // ふうじられたリールを抜いた出目
   const kills = (S, o) => o.atk >= S.foe.hp && !wall(S);
   const MULT = [0, 1, 3, 6];      // 同じ絵柄が1・2・3個のときの倍率
-  const SIDE = [0, 0, 0, 4];      // 中段以外の並び。3つそろったときだけ効く
+  const SIDE = [0, 0, 0, 3];      // 中段以外の並び。3つそろったときだけ効く
   // 並び（左・中・右のリールで使う段。0=中 1=上 2=下）：中段・上段・下段・斜め2本・山と谷
   const LINES = [[0, 0, 0], [1, 1, 1], [2, 2, 2], [1, 0, 2], [2, 0, 1], [2, 0, 2], [1, 0, 1]], KLINES = LINES.slice(0, 5);      // KLINES＝大魔王戦の並び
   // 章ごとの成長：仲間の上限／フィーバーの倍率
@@ -95,7 +95,7 @@
     crowd: { name: 'にぎやか隊', art: 'bell', hint: 'ちがう仲間をたくさん集める' },
     seven: { name: 'セブンの申し子', art: '<i class="red7">7</i>', hint: 'ドクロ使いと大金持ちを両方完成させると、進化する' },
     pure:  { name: '剣一本', art: 'ironsword', hint: 'いらない絵柄をけずる' },
-    wide:  { name: '三段リール', art: 'window', hint: 'リールを3段にして、たくさんの並びをそろえる' },
+    wide:  { name: '三段リール', art: 'window', hint: 'リールを3段にして、たくさんの並びをそろえる。3つ集めると山と谷の形も', full: '完成で、山と谷の形の並びも増える' },
     life:  { name: 'いのちの泉', art: 'healthpotion', hint: 'あふれるほど回復する' },
   };
   const T = { skull3: 14, weak: .3, rich: .02, richMax: 1.5, interest: .2, interestMax: 10, magnet: .7, solo: 3, soloHit: 1, soloFaces: 2, crowd: .15, juke: 2, rainbow: 1, bulb: .02, bulbMax: 25, twin: 80, pure: .1, spill: 2, full: .5, spring: 2 };   // お宝の強さ
@@ -121,9 +121,9 @@
     spear:    { name: '一本気の槍', art: 'spear', build: 'pure', text: `リールから絵柄を1種類なくすごとに、攻撃+${pc(T.pure)}（仲間は数えない）`, now: S => '+' + pc(pure(S)) },
     scissors: { name: '思いきりバサミ', art: 'scissors', build: 'pure', text: '「1つへらす」で、いちどに2個までへらせる' },
     axe:      { name: 'ひるませる斧', art: 'axe', build: 'pure', text: '中段に剣が3つそろうと、その回は敵が攻撃できない' },
-    window:   { name: 'のぞき窓', art: 'window', build: 'wide', text: 'リールが3段に。上段と下段も、3つそろうと4倍' },
-    ruler:    { name: 'ななめ定規', art: 'ruler', build: 'wide', text: 'リールが3段に。斜め2本も、3つそろうと4倍' },
-    mirror:   { name: 'あわせ鏡', art: 'mirror', build: 'wide', text: 'リールが3段に。山の形と谷の形の並びも、3つそろうと4倍' },
+    window:   { name: 'のぞき窓', art: 'window', build: 'wide', text: 'リールが3段に。上段と下段も、3つそろうと3倍' },
+    ruler:    { name: 'ななめ定規', art: 'ruler', build: 'wide', text: 'リールが3段に。左上から右下への斜めも、3つそろうと3倍' },
+    mirror:   { name: 'あわせ鏡', art: 'mirror', build: 'wide', text: 'リールが3段に。左下から右上への斜めも、3つそろうと3倍' },
     herb:     { name: 'あふれる薬草', art: 'herb', build: 'life', text: `HPが満タンをこえたぶんの回復が、${T.spill}倍の攻撃になる` },
     fountain: { name: '命のふんすい', art: 'fountain', build: 'life', text: `回復が2個ふえる。HPが満タンなら、回復の強さが${T.spring}倍`, get: S => S.bag.heal += 2 },
     black:    { name: '黒い7', art: '<i class="red7 black7">7</i>', text: 'ドクロが7の代わりにもなる。ただし、中段のドクロの痛さは2倍。ドクロをふやせるようになる' },   // 大魔王のお宝。はじめの1つにだけ並ぶ
@@ -219,7 +219,7 @@
   // 3段×3本の出目。S.reels が中段、S.top と S.bot が上段と下段
   const grid = S => [S.reels, S.top, S.bot];
   const tall = S => own(S, 'wide') > 0;                    // リールが3段か
-  const open = S => curse(S) === 'line' ? [0] : [0, ...has(S, 'window') ? [1, 2] : [], ...has(S, 'ruler') ? [3, 4] : [], ...has(S, 'mirror') ? [5, 6] : []];      // いま有効な並び（LINES の番号）
+  const open = S => curse(S) === 'line' ? [0] : [0, ...has(S, 'window') ? [1, 2] : [], ...has(S, 'ruler') ? [3] : [], ...has(S, 'mirror') ? [4] : [], ...own(S, 'wide') > 2 ? [5, 6] : []];      // いま有効な並び（LINES の番号）
   function outcome(S, g3 = grid(S)) {
     const x = S.fever ? BOOST[CH(S)] : 1, o = { atk: 0, def: 0, heal: 0, coin: 0, self: 0, bell: 0, joins: 0, best: 1, as: null, jackpot: false, hits: [], skulls: 0, weak: 1, stun: false, spill: 0, team: 0 };
     g3 = mask(S, g3);

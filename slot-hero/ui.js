@@ -157,7 +157,7 @@ function render() {
     const o = C.outcome(S), kill = C.kills(S, o), b = C.blow(S, o), t = Math.max(0, b - o.def) + o.self;
     const parts = Object.keys(KIND).filter(k => o[k] && !(k === 'bell' && !o.joins)).map(k => k === 'bell' ? '仲間が来る！' : `${KIND[k]} ${o[k]}`);
     $('say').innerHTML = `<em>${o.jackpot ? '777！' : parts.join('　') || 'なにも起きない'}</em><br>${kill ? 'これで倒せる！' : o.atk >= S.foe.hp - C.wall(S) ? '魔王の姿が変わる！' : o.stun ? '敵はひるむ！' : `受けるダメージ ${t}`}　${S.free ? `リールを押すと${C.tall(S) ? '縦1本' : '1本'}回し直せる（無料）` : S.coin >= C.cost(S) ? `回し直しはコイン${C.cost(S)}枚` : ''}`;
-  } else $('say').innerHTML = C.curse(S) ? `<em>のろい「${C.CURSE[C.curse(S)].name}」</em><br>この回は、${C.CURSE[C.curse(S)].text(S)}` : S.fever ? `<em>効果${C.BOOST[C.CH(S)]}倍のチャンス！</em>` : C.tall(S) ? `中段は2つから。ほかの${C.open(S).length - 1}本は3つで4倍` : 'そろえるほど強くなる。2つで3倍、3つで6倍';
+  } else $('say').innerHTML = C.curse(S) ? `<em>のろい「${C.CURSE[C.curse(S)].name}」</em><br>この回は、${C.CURSE[C.curse(S)].text(S)}` : S.fever ? `<em>効果${C.BOOST[C.CH(S)]}倍のチャンス！</em>` : C.tall(S) ? `中段は2つから。ほかの${C.open(S).length - 1}本は3つで3倍` : 'そろえるほど強くなる。2つで3倍、3つで6倍';
 }
 const sync = () => { view = { hp: S.hp, foe: S.foe.hp, coin: S.coin }; render(); };
 
@@ -308,7 +308,7 @@ function phase() {
 // ---- お宝 ----
 const count = b => S.gems.filter(g => C.GEM[g].build === b).length;
 const gemInfo = g => `<span class="ga">${pic(C.GEM[g].art)}</span><span class="gt"><b>${C.GEM[g].name}</b>${C.GEM[g].text}</span>`;
-const tag = (b, n) => !b ? '<span class="tag">大魔王のお宝</span>' : `<span class="tag">${pic(C.BUILD[b].art)} ${C.BUILD[b].name} ${n} / 3</span>`;
+const tag = (b, n) => !b ? '<span class="tag">大魔王のお宝</span>' : `<span class="tag">${pic(C.BUILD[b].art)} ${C.BUILD[b].name} ${n} / 3</span>${n > 2 && C.BUILD[b].full ? `<span class="tag">${C.BUILD[b].full}</span>` : ''}`;
 function treasure() {        // 3つから1つ。選ぶ→確定の2段階
   save();   // 再読み込みで引き直せないように
   const more = C.due(S) - S.gems.length, first = !S.gems.length;
@@ -392,7 +392,7 @@ K.onclick = () => { wake(); next(); };
 const records = () => `<h3>これまでの記録</h3><p style="text-align:start">クリア ${rec.wins}回　最短 ${rec.best ? rec.best + '回転' : 'まだなし'}　最大ダメージ ${rec.max}<br>出会った仲間 ${rec.met.length} / ${Object.keys(C.ALLY).length}　${Object.keys(C.ALLY).map(k => rec.met.includes(k) ? art(k) : '？').join(' ')}<br>見つけたお宝 ${rec.gems.length} / ${allGems()}　クリアした遊び方 ${Object.keys(rec.builds).length} / ${Object.keys(C.BUILD).length}</p>`;
 $('help').onclick = () => {
   if (busy) return;
-  open(`<h2>遊び方</h2><ul><li>回して、出た絵柄で戦う。全5章、章ごとに5戦。塔の魔王に勝てばクリア。</li><li>負けても同じ敵からやり直せる。途中でやめても続きから遊べる。</li><li>同じ絵柄は2つで3倍、3つで6倍の効果。</li><li>しるし「${C.BUILD.wide.name}」のお宝を取ると、リールが3段になる。1つ取るごとに、そろう並びが2本ずつふえる。中段以外の並びは、3つそろうと4倍。ドクロが痛いのは中段だけ。</li><li>止まったリールを押すと回し直せる。戦いごとに1回無料、そのあとはコイン。同じ戦いで使うほど高くなる。</li><li>名前の下に「くせ」が出る敵もいる。「からめとり」の敵は、暗くなったリールを回し直せない。</li><li>第5章の敵は「のろい」を使う（むらさきの札）。こうげき半分、リール1本が効かない、中段しかそろわない、1回のダメージに上限がある、の4つ。回すたびに入れかわり、のろいのない回もある。塔の魔王は、HPが減ると2回姿を変える。</li><li>お宝は、旅のはじめと、各章の途中、ボスのあとに1つずつもらえる。同じしるしを3つ集めると遊び方が完成。3つのうち1つは、集めかけのしるしが出やすい。</li><li>${C.EVOLVE.from.map(k => C.BUILD[k].name).join('と')}を、1回の冒険で両方完成させると、${C.BUILD[C.EVOLVE.to].name}に進化する。お宝も3つまとめてもらえる。</li><li>コインは${C.PURSE}枚まで持てる。</li><li>${art('bell')}を2つそろえると仲間スロットが回る。仲間は3人（第4章から4人）まで、同じ仲間や満員のあとはレベルアップ。</li><li>新しい仲間は、見送ってもいい（コイン+2）。仲間がふえるほど、ほかの絵柄は出にくくなる。</li><li>${art('seven')}はどの絵柄にも化ける。777は大当たり。</li><li>そろえるとゲージがたまり、満タンで${C.FEVER}回転のフィーバー。</li><li>回転中に台を押すと早送り。</li><li class="kbd">キーボード：スペースで回す・決める・早送り、1〜3でリールの回し直し。ほかの場面では、ボタンに出ている数字を押す。</li></ul>${records()}<button class="main" data-k="Space">とじる</button><button class="sub" id="bk" data-k="4">お宝図鑑</button>${$('title').hidden ? '<button class="sub" id="reread" data-k="3">この章のお話を読み返す</button><button class="sub" id="home" data-k="0">タイトルへ</button>' : ''}`);
+  open(`<h2>遊び方</h2><ul><li>回して、出た絵柄で戦う。全5章、章ごとに5戦。塔の魔王に勝てばクリア。</li><li>負けても同じ敵からやり直せる。途中でやめても続きから遊べる。</li><li>同じ絵柄は2つで3倍、3つで6倍の効果。</li><li>しるし「${C.BUILD.wide.name}」のお宝を取ると、リールが3段になる。取るごとにそろう並びがふえ、3つ集めると山と谷の形もそろう。中段以外の並びは、3つそろうと3倍。ドクロが痛いのは中段だけ。</li><li>止まったリールを押すと回し直せる。戦いごとに1回無料、そのあとはコイン。同じ戦いで使うほど高くなる。</li><li>名前の下に「くせ」が出る敵もいる。「からめとり」の敵は、暗くなったリールを回し直せない。</li><li>第5章の敵は「のろい」を使う（むらさきの札）。こうげき半分、リール1本が効かない、中段しかそろわない、1回のダメージに上限がある、の4つ。回すたびに入れかわり、のろいのない回もある。塔の魔王は、HPが減ると2回姿を変える。</li><li>お宝は、旅のはじめと、各章の途中、ボスのあとに1つずつもらえる。同じしるしを3つ集めると遊び方が完成。3つのうち1つは、集めかけのしるしが出やすい。</li><li>${C.EVOLVE.from.map(k => C.BUILD[k].name).join('と')}を、1回の冒険で両方完成させると、${C.BUILD[C.EVOLVE.to].name}に進化する。お宝も3つまとめてもらえる。</li><li>コインは${C.PURSE}枚まで持てる。</li><li>${art('bell')}を2つそろえると仲間スロットが回る。仲間は3人（第4章から4人）まで、同じ仲間や満員のあとはレベルアップ。</li><li>新しい仲間は、見送ってもいい（コイン+2）。仲間がふえるほど、ほかの絵柄は出にくくなる。</li><li>${art('seven')}はどの絵柄にも化ける。777は大当たり。</li><li>そろえるとゲージがたまり、満タンで${C.FEVER}回転のフィーバー。</li><li>回転中に台を押すと早送り。</li><li class="kbd">キーボード：スペースで回す・決める・早送り、1〜3でリールの回し直し。ほかの場面では、ボタンに出ている数字を押す。</li></ul>${records()}<button class="main" data-k="Space">とじる</button><button class="sub" id="bk" data-k="4">お宝図鑑</button>${$('title').hidden ? '<button class="sub" id="reread" data-k="3">この章のお話を読み返す</button><button class="sub" id="home" data-k="0">タイトルへ</button>' : ''}`);
   $('bk').onclick = book;
   if ($('reread')) $('reread').onclick = async () => { D.close(); const c = C.CH(S) * C.SIZE; for (let f = c; f <= Math.min(S.told, c + 4); f++) if (Tale.STORY[f]) await talk(f); await leave(); phase(); };
   if ($('home')) $('home').onclick = showTitle;
