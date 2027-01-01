@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>Hiroのゲーム</title>
+<meta name="description" content="ブラウザですぐ遊べる、Hiroの自作ゲーム10本。登録もインストールもいりません。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="Hiroのゲーム"><meta property="og:description" content="ブラウザですぐ遊べる、自作ゲーム10本。">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light;--y:#ffd23f;--ink:#2a100e;--red:#c42f23}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--y);color:var(--ink);font:500 16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+header,ul,footer div{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{display:flex;flex-wrap:wrap;align-items:end;gap:4px 24px;padding-block:28px 20px}
+h1,h2{font-family:"Dela Gothic One","Hiragino Kaku Gothic StdN",sans-serif;font-weight:400;line-height:1.15;margin:0}
+h1{font-size:clamp(36px,6vw,60px)}header p{margin:0;font-weight:800}
+ul{list-style:none;margin-block:0;padding-bottom:56px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+li a{display:flex;flex-direction:column;height:100%;background:#fffaf0;color:inherit;text-decoration:none;border-radius:18px;overflow:hidden;box-shadow:0 6px 0 #d99a12;transition:transform .15s,box-shadow .15s}
+li a:hover{transform:translateY(-4px);box-shadow:0 10px 0 #d99a12}li a:active{transform:translateY(4px);box-shadow:0 2px 0 #d99a12}
+a:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#1b1530}
+li div{padding:14px 18px 18px}h2{font-size:21px}li p{margin:6px 0 0}.k{font-size:14px;font-weight:800;color:var(--red)}
+li:first-child{grid-column:span 2;grid-row:span 2}li:first-child a{background:var(--red);color:#fff4d9}li:first-child img{flex:1;object-position:top}li:first-child h2{font-size:clamp(28px,3.6vw,44px)}li:first-child .k{color:var(--y)}
+footer{background:var(--ink);color:#fff4d9;padding-block:28px;font-size:15px}footer p{margin:0 0 8px}footer a{color:var(--y);display:inline-block;padding-block:10px;margin-right:20px}
+@media(min-width:561px){li:last-child{grid-column:1/-1}li:last-child a{flex-direction:row;align-items:center}li:last-child img{width:40%}}
+@media(max-width:900px){ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){ul{grid-template-columns:minmax(0,1fr)}li:first-child{grid-column:auto;grid-row:auto}}
+@media(prefers-reduced-motion:reduce){li a{transition:none}}
+</style>
+<script data-goatcounter="https://hiro-infj.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head><body>
+<header><h1>Hiroのゲーム</h1><p>自作の10本。登録なしで、ブラウザですぐ遊べます。</p></header>
+<main><ul>
+<li><a href="slot-hero/"><img src="shots/slot-hero.webp" width="960" height="640" alt=""><div><h2>勇者スロット</h2><p class="k">スロットで戦うRPG　1周 約40分</p><p>スロットの出目で戦い、魔王の塔を登る。ベルで仲間を呼び、お宝の組み合わせで戦い方が変わる。</p></div></a></li>
+<li><a href="https://sinking-spaceship.vercel.app/" target="_blank" rel="noopener"><img src="shots/sinking-spaceship.webp" width="960" height="640" alt=""><div><h2>沈みかけの宇宙船</h2><p class="k">オンライン協力　1〜3人・15分以内</p><p>壊れかけの船を手分けして直し、エンジン部品を3つそろえて脱出する。</p></div></a></li>
+<li><a href="fuda-no-meikyu/"><img src="shots/fuda-no-meikyu.webp" width="960" height="640" alt=""><div><h2>札の迷宮</h2><p class="k">デッキ構築</p><p>パックを開けてカードを集め、3層の迷宮を進む。挑むたびに強くなる。</p></div></a></li>
+<li><a href="purutto-rensa/"><img src="shots/purutto-rensa.webp" width="960" height="640" alt="" loading="lazy"><div><h2>ぷるっと連鎖</h2><p class="k">落ち物パズル　1〜2人</p><p>同じ色を4つつなげて消す。CPU対戦と、合言葉で遊ぶオンライン対戦も。</p></div></a></li>
+<li><a href="rune-sweeper/"><img src="shots/rune-sweeper.webp" width="960" height="640" alt="" loading="lazy"><div><h2>ルーンスイーパー</h2><p class="k">マインスイーパーRPG</p><p>数字を読んで魔物を見抜き、12階の底をめざして掘り進む。</p></div></a></li>
+<li><a href="shadow-fort/"><img src="shots/shadow-fort.webp" width="960" height="640" alt="" loading="lazy"><div><h2>影喰いの砦</h2><p class="k">タワーディフェンス</p><p>塔を建てて、影の魔物から砦を守る。上級職と呪文で強くなる。</p></div></a></li>
+<li><a href="yoake-no-tou/"><img src="shots/yoake-no-tou.webp" width="960" height="640" alt="" loading="lazy"><div><h2>夜明けに崩れる塔</h2><p class="k">カードバトル　約1時間</p><p>負けても「知ったこと」だけは次の夜へ持ち越せる、くり返しのRPG。</p></div></a></li>
+<li><a href="tenth-day-island/"><img src="shots/tenth-day-island.webp" width="960" height="640" alt="" loading="lazy"><div><h2>十日目に、島は落ちる</h2><p class="k">推理アドベンチャー　約1時間</p><p>落ちる運命の空の島で、同じ10日間をくり返して謎を解く。</p></div></a></li>
+<li><a href="space-salvage/"><img src="shots/space-salvage.webp" width="960" height="640" alt="" loading="lazy"><div><h2>Space Salvage</h2><p class="k">宇宙船の修理　10〜30分</p><p>壊れた宇宙船を直しながら進むローグライト。</p></div></a></li>
+<li><a href="maou-quest/"><img src="shots/maou-quest.webp" width="960" height="640" alt="" loading="lazy"><div><h2>魔王討伐クエスト</h2><p class="k">レトロRPG</p><p>魔石を集めて武器を鍛え、魔王を倒す。コマンドを選んで進む。</p></div></a></li>
+</ul></main>
+<footer><div><p>進み具合は、お使いのブラウザの中に保存されます。</p><a href="https://hiro-infj.github.io/hiroaki-okayasu.github.io/">作った人のサイト</a><a href="https://hiro-infj.github.io/hiroaki-okayasu.github.io/privacy.html">プライバシーについて</a></div></footer>
+</body></html>
