@@ -2,6 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>プライバシーについて — Hiroのゲーム</title>
+<script defer src="../stats.js"></script>
 <link rel="icon" href="../favicon.png" type="image/png">
 <style>body{margin:0;background:#fffaf0;color:#2a100e;font:16px/1.9 "Hiragino Maru Gothic ProN",sans-serif}main{max-width:680px;margin:auto;padding:40px 16px 64px}h1{font-size:26px;line-height:1.4}h2{font-size:18px;margin:32px 0 4px}p{margin:0}a{color:#a82318;display:inline-block;padding-block:10px}</style>
 </head><body><main>
@@ -10,7 +11,10 @@
 <h2>ゲームの記録</h2>
 <p>進み具合や設定は、お使いのブラウザの中（localStorage）に保存します。作者には送られません。ブラウザのデータを消すと、記録も消えます。</p>
 <h2>アクセスの計測</h2>
-<p>このサイトには、アクセス解析や広告を入れていません。サイトを置いている Vercel には、表示のために IP アドレスなどの通信の記録が残ることがあります。</p>
+<p>どのページが何回見られたかを知るために、Vercel の Web Analytics を使っています。開いたページ、リンク元、おおまかな地域、端末やブラウザの種類が Vercel に送られます。URL の「?」や「#」より後ろは、開いたページの情報から取り除いています。</p>
+<p>Vercel の説明では、第三者のクッキーは使わず、訪問者を見分ける情報は24時間で破棄されます。広告は入れていません。</p>
+<p>サイトを置いている Vercel には、表示のために IP アドレスなどの通信の記録が残ることがあります。</p>
+<p>広告ブロッカーなどで <code>/_vercel/insights/</code> への通信を止めると、計測されません。</p>
 <h2>外部との通信</h2>
 <p>文字の形や一部の部品を、Google Fonts などの外部の配信元から読み込みます。このとき、IP アドレスなどが配信元に伝わります。</p>
 <p>「ぷるっと連鎖」のオンライン対戦では、PeerJS を使って相手の端末とつなぎます。入力した名前と対戦の内容に加え、IP アドレスが相手の端末に伝わることがあります。</p>
