@@ -22,29 +22,29 @@
   const FOES = [
     { name: 'のんびりスライム', art: 'slime', hp: 21, hit: [3, 4] },
     { name: 'のろのろカタツムリ', art: 'thornsnail', hp: 29, hit: [4, 6] },
-    { name: 'よふかしコウモリ', art: 'bat', hp: 42, hit: [6, 9, 4] },
-    { name: 'いたずらゴブリン', art: 'goblin', hp: 47, hit: [6, 9], trait: 'steal' },
-    { name: '森のぬしオーク', art: 'orc', hp: 66, hit: [8, 6, 14] },
-    { name: 'カタカタガイコツ', art: 'skeleton', hp: 135, hit: [9, 14] },
-    { name: 'ぐるぐるミイラ', art: 'mummy', hp: 165, hit: [9, 11, 15], trait: 'lock' },
-    { name: 'すなばのヘビ', art: 'snake', hp: 210, hit: [8, 8, 20] },
-    { name: 'おきぬけゾンビ', art: 'zombie', hp: 220, hit: [12, 14], trait: 'regen' },
-    { name: 'ランプの精', art: 'lamp_djinn', hp: 320, hit: [13, 9, 21], trait: 'drain' },
-    { name: 'しっとりカッパ', art: 'kappa_yokai', hp: 360, hit: [18, 20], trait: 'steal' },
-    { name: 'さまようゴースト', art: 'ghost', hp: 455, hit: [13, 21, 11] },
-    { name: 'そらとぶエイ', art: 'manta', hp: 560, hit: [13, 13, 29] },
-    { name: 'からめとりグモ', art: 'starspider', hp: 640, hit: [14, 14, 21], trait: 'lock' },
-    { name: '九尾のきつね', art: 'kyubi_fox', hp: 850, hit: [19, 12, 19, 31], trait: 'drain' },
-    { name: 'あかおに', art: 'akaoni_club', hp: 770, hit: [21, 18, 32], trait: 'armor' },
-    { name: '影のしかくにん', art: 'assassin', hp: 970, hit: [13, 13, 43] },
-    { name: 'ネクロマンサー', art: 'necromancer', hp: 1080, hit: [20, 23], trait: 'regen' },
-    { name: 'いにしえの竜', art: 'elderdragon', hp: 1200, hit: [20, 16, 33], trait: 'armor' },
-    { name: '聖騎士レオン', art: 'paladin', hp: 1620, hit: [25, 23, 18, 41], trait: 'armor' },
-    { name: '堕ちた天使', art: 'fallenangel', hp: 1450, hit: [26, 32, 23], trait: 'regen', curse: ['half', ''] },
-    { name: 'やみの召喚士', art: 'summoner', hp: 1600, hit: [24, 33], trait: 'lock', curse: ['seal', ''] },
-    { name: '大あくま', art: 'archdemon', hp: 1980, hit: [28, 22, 39], trait: 'steal', curse: ['line', 'line', ''] },
-    { name: '虚空の覇者', art: 'voidboss', hp: 2100, hit: [24, 24, 40], trait: 'drain', curse: ['cap'] },
-    { name: '塔の魔王', art: 'demonlord', hp: 2450, hit: [24, 30, 18, 41], trait: 'lock', forms: [['half', ''], ['seal', 'line'], ['half', 'seal', 'line', '']] },
+    { name: 'よふかしコウモリ', art: 'bat', hp: 42, hit: [7, 10, 5] },
+    { name: 'いたずらゴブリン', art: 'goblin', hp: 47, hit: [7, 10], trait: 'steal' },
+    { name: '森のぬしオーク', art: 'orc', hp: 66, hit: [10, 8, 18] },
+    { name: 'カタカタガイコツ', art: 'skeleton', hp: 150, hit: [12, 18] },
+    { name: 'ぐるぐるミイラ', art: 'mummy', hp: 180, hit: [12, 14, 20], trait: 'lock' },
+    { name: 'すなばのヘビ', art: 'snake', hp: 230, hit: [10, 10, 26] },
+    { name: 'おきぬけゾンビ', art: 'zombie', hp: 240, hit: [16, 18], trait: 'regen' },
+    { name: 'ランプの精', art: 'lamp_djinn', hp: 350, hit: [20, 14, 32], trait: 'drain' },
+    { name: 'しっとりカッパ', art: 'kappa_yokai', hp: 395, hit: [23, 26], trait: 'steal' },
+    { name: 'さまようゴースト', art: 'ghost', hp: 500, hit: [17, 27, 14] },
+    { name: 'そらとぶエイ', art: 'manta', hp: 615, hit: [17, 17, 38] },
+    { name: 'からめとりグモ', art: 'starspider', hp: 705, hit: [18, 18, 27], trait: 'lock' },
+    { name: '九尾のきつね', art: 'kyubi_fox', hp: 935, hit: [28, 18, 28, 46], trait: 'drain' },
+    { name: 'あかおに', art: 'akaoni_club', hp: 845, hit: [27, 23, 42], trait: 'armor' },
+    { name: '影のしかくにん', art: 'assassin', hp: 1065, hit: [17, 17, 56] },
+    { name: 'ネクロマンサー', art: 'necromancer', hp: 1190, hit: [26, 30], trait: 'regen' },
+    { name: 'いにしえの竜', art: 'elderdragon', hp: 1320, hit: [26, 21, 43], trait: 'armor' },
+    { name: '聖騎士レオン', art: 'paladin', hp: 1780, hit: [38, 34, 27, 62], trait: 'armor' },
+    { name: '堕ちた天使', art: 'fallenangel', hp: 1595, hit: [34, 42, 30], trait: 'regen', curse: ['half', ''] },
+    { name: 'やみの召喚士', art: 'summoner', hp: 1760, hit: [31, 43], trait: 'lock', curse: ['seal', ''] },
+    { name: '大あくま', art: 'archdemon', hp: 2180, hit: [36, 29, 51], trait: 'steal', curse: ['line', 'line', ''] },
+    { name: '虚空の覇者', art: 'voidboss', hp: 2310, hit: [31, 31, 52], trait: 'drain', curse: ['cap'] },
+    { name: '塔の魔王', art: 'demonlord', hp: 2695, hit: [36, 45, 27, 62], trait: 'lock', forms: [['half', ''], ['seal', 'line'], ['half', 'seal', 'line', '']] },
   ];
   const SIZE = 5, CH = S => S.floor / SIZE | 0;   // 1章の戦いの数／いまの章（0から）
   // 敵のくせ
@@ -98,7 +98,7 @@
     wide:  { name: '三段リール', art: 'window', hint: 'リールを3段にして、たくさんの並びをそろえる。3つ集めると山と谷の形も', full: '完成で、山と谷の形の並びも増える' },
     life:  { name: 'いのちの泉', art: 'healthpotion', hint: 'あふれるほど回復する' },
   };
-  const T = { skull3: 14, weak: .3, rich: .02, richMax: 1.5, interest: .2, interestMax: 10, magnet: .7, solo: 3, soloHit: 1, soloFaces: 2, crowd: .15, juke: 2, rainbow: 1, bulb: .02, bulbMax: 25, twin: 80, pure: .1, spill: 2, full: .5, spring: 2 };   // お宝の強さ
+  const T = { skull3: 14, weak: .3, rich: .02, richMax: 1.5, interest: .2, interestMax: 10, magnet: .7, solo: 3, soloHit: 1, soloFaces: 2, crowd: .1, juke: 1, rainbow: 1, bulb: .02, bulbMax: 25, twin: 80, pure: .1, spill: 2, full: .5, spring: 2 };   // お宝の強さ
   const EVOLVE = { to: 'seven', from: ['skull', 'rich'] };      // from を両方そろえると to に進化し、そのお宝3つをまとめてもらう。to のお宝は、ふだんは並ばない
   const pc = n => Math.round(n * 100) + '%';
   // text＝説明、now＝いまの効き目（あるものだけ）、get＝手に入れた瞬間に起きること
@@ -113,7 +113,7 @@
     onigiri:  { name: 'はんぶんこおにぎり', art: 'onigiri', build: 'solo', text: `仲間が1匹だけなら、その絵柄が${T.soloFaces}個ふえる` },
     harp:     { name: 'きずなのハープ', art: 'harp', build: 'solo', text: '仲間の絵柄が3つそろうと、その仲間のLvが1上がる（1戦に1回）' },
     tent:     { name: 'みんなのテント', art: 'tent', build: 'crowd', text: `仲間をもう1匹連れて行ける。仲間1匹につき、全員の効果+${pc(T.crowd)}`, now: S => '+' + pc(T.crowd * S.party.length) },
-    juke:     { name: 'お祭りジュークボックス', art: 'jukebox', build: 'crowd', text: `ベルが3個ふえる。ベルがそろうと、仲間全員が${T.juke}倍の力で働く`, get: S => S.bag.bell += 3 },
+    juke:     { name: 'お祭りジュークボックス', art: 'jukebox', build: 'crowd', text: `ベルが2個ふえる。ベルがそろうと、仲間全員が働く`, get: S => S.bag.bell += 2 },
     rainbow:  { name: 'にじの橋', art: 'rainbow', build: 'crowd', text: '中段の3つがぜんぶちがう絵柄なら、仲間全員が働く' },
     key:      { name: '7のかぎ', art: 'key', build: 'seven', text: 'セブンが1個ふえる。このあとも、リールにセブンをふやせるようになる', get: S => S.bag.seven += 1 },
     bulb:     { name: 'ひらめき電球', art: 'lightbulb', build: 'seven', text: `中段のセブンが化けるたび、ずっと攻撃+${pc(T.bulb)}（最大+${pc(T.bulb * T.bulbMax)}）`, now: S => '+' + pc(bulb(S)) },
@@ -188,7 +188,8 @@
     foe: { hp: FOES[0].hp, turn: 0 }, free: true, gauge: 0, fever: 0, reels: ['sword', 'bell', 'shield'], top: ['heal', 'sword', 'coin'], bot: ['shield', 'coin', 'sword'],
   });
   function ready(S) { S.gems ||= []; prepare(S); return S; }
-  const hit = S => { const h = FOES[S.floor].hit; return h[S.foe.turn % h.length]; };
+  const tired = S => Math.max(.3, 1 - .2 * Math.max(0, (S.foe.lost || 0) - 1));      // 同じ敵に2回負けると、敵の攻撃も弱まっていく
+  const hit = S => { const h = FOES[S.floor].hit; return Math.round(h[S.foe.turn % h.length] * tired(S)); };
   function spin(S, rng = Math.random) {
     if (S.phase !== 'ready' || S.offer || S.calls || S.guest) return false;
     for (const r of ['reels', 'top', 'bot']) S[r] = [0, 1, 2].map(() => pick(faces(S), rng));
