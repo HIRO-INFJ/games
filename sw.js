@@ -1,4 +1,5 @@
-// オフラインでも遊べるようにする係。ネットがあるときは必ず新しい版を出し、つながらないときだけ端末に保存した版を出す。
+// オフラインでも遊べるようにする係。一覧のスイッチを入れた人の端末でだけ動く（stats.js が呼び出す）。
+// ネットがあるときは必ず新しい版を出し、つながらないときだけ端末に保存した版を出す。
 // ゲームやファイルを足したり消したりしたら、下の FILES も直す（1つでも読めないと、保存の更新が全部止まる）。
 const FILES = [
   '/', '/stats.js', '/favicon.png', '/manifest.webmanifest', '/icon-180.png', '/icon-192.png', '/icon-512.png', '/privacy/',
@@ -27,18 +28,22 @@ async function current() {
 }
 async function saved(key) { const s = await current(); return s && s.c.match(key); }
 
+let stop = new AbortController();   // スイッチを切ったとき、途中の保存もやめる
+
 // 全ファイルを新しい保存場所に取りなおす。全部そろってから切りかえるので、途中で切れても前の版が残る
 let running = null;
 function refresh() {
+  const { signal } = stop;
   return running || (running = (async () => {
     const got = await Promise.all(FILES.map(async f => {
-      const r = await fetch(f, { cache: 'no-cache' });
+      const r = await fetch(f, { cache: 'no-cache', signal });
       if (!r.ok || r.redirected) throw new Error(`${f} ${r.status}`);
       return [f, r];
     }));
     const name = PAGE + Date.now(), c = await caches.open(name);
     try {
       await Promise.all(got.map(([f, r]) => c.put(f, r)));
+      signal.throwIfAborted();
       await c.put(DONE, new Response('ok'));
     } catch (e) { await caches.delete(name); throw e; }
     for (const n of await caches.keys()) if (n.startsWith(PAGE) && n !== name) await caches.delete(n);
@@ -48,6 +53,7 @@ function refresh() {
 // ページが使う文字の形のうち、実際に出てくる字のぶんだけを保存する
 let fonting = null;
 function saveFonts() {
+  const { signal } = stop;
   return fonting || (fonting = (async () => {
     const s = await current(); if (!s) return;
     const box = await caches.open(FONT), want = new Set();
@@ -58,7 +64,7 @@ function saveFonts() {
       for (const j of FILES.filter(j => f !== '/' && j.startsWith(f) && j.endsWith('.js'))) text += await (await s.c.match(j)).text();
       const chars = [...new Set(text)].map(c => c.codePointAt(0));
       for (const u of sheets) {
-        const r = await fetch(u); if (!r.ok) throw new Error('font css');
+        const r = await fetch(u, { signal }); if (!r.ok) throw new Error('font css');
         const css = await r.clone().text();
         want.add(u);
         for (const [face] of css.matchAll(/@font-face\s*{[^}]*}/g)) {
@@ -72,7 +78,7 @@ function saveFonts() {
     }
     const have = new Set((await box.keys()).map(q => q.url)), todo = [...want].filter(u => !have.has(u));
     await Promise.all(Array.from({ length: 6 }, async () => {
-      for (let u; (u = todo.pop());) { const r = await fetch(u); if (!r.ok) throw new Error('font'); await box.put(u, r); }
+      for (let u; (u = todo.pop());) { const r = await fetch(u, { signal }); if (!r.ok) throw new Error('font'); signal.throwIfAborted(); await box.put(u, r); }
     }));
     for (const q of await box.keys()) if (!want.has(q.url)) await box.delete(q);
   })().finally(() => { fonting = null; }));
@@ -97,13 +103,13 @@ async function page(e, url) {
   }
 }
 async function font(e, url) {
-  const box = await caches.open(FONT), hit = await box.match(url.href, { ignoreVary: true });
+  const hit = await caches.match(url.href, { cacheName: FONT, ignoreVary: true });
   if (!hit) return fetch(e.request);
   if (url.host === 'fonts.gstatic.com') return hit;   // 文字の形は同じURLなら中身が変わらない
   try { return await soon(fetch(e.request), WAIT); } catch (_) { return hit; }
 }
 
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(refresh()); });
+self.addEventListener('install', () => self.skipWaiting());   // ここでは保存しない。保存は 'save' を受けてから
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
@@ -116,13 +122,20 @@ self.addEventListener('fetch', e => {
     // そのほか（記録の引っ越し move/ や計測）には手を出さない
   } else if (url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com') e.respondWith(font(e, url));
 });
-// ページが開くたびに stats.js から呼ばれる。保存がそろったら、開いているページに知らせる
+// stats.js からの知らせ。'save'＝保存する（スイッチが入っている間、ページを開くたびに来る）、'off'＝全部消す
 self.addEventListener('message', e => {
-  if (e.data !== 'save') return;
-  e.waitUntil((async () => {
-    const s = await current();
+  const say = t => e.source && e.source.postMessage(t);
+  if (e.data === 'save') e.waitUntil((async () => {
+    if (stop.signal.aborted) { await Promise.allSettled([running, fonting]); stop = new AbortController(); }
+    const { signal } = stop, s = await current();
     if (!s || Date.now() - s.at > AGAIN) await refresh().catch(() => {});
     await saveFonts().catch(() => {});
-    if (e.source && await current()) e.source.postMessage('saved');
+    if (!signal.aborted) say(await current() ? 'saved' : 'failed');
+  })());
+  if (e.data === 'off') e.waitUntil((async () => {
+    stop.abort();
+    await Promise.allSettled([running, fonting]);
+    for (const n of await caches.keys()) if (n.startsWith('hg-')) await caches.delete(n);
+    say('removed');
   })());
 });

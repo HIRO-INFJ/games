@@ -12,10 +12,13 @@
 :root{color-scheme:light;--y:#ffd23f;--ink:#2a100e;--red:#c42f23}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--y);color:var(--ink);font:500 16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
-header,ul,footer div{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header,.off,ul,footer div{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
 header{display:flex;flex-wrap:wrap;align-items:end;gap:4px 24px;padding-block:28px 20px}
 h1,h2{font-family:"Dela Gothic One","Hiragino Kaku Gothic StdN",sans-serif;font-weight:400;line-height:1.15;margin:0}
 h1{font-size:clamp(36px,6vw,60px)}header p{margin:0;font-weight:800}
+.off{padding-bottom:20px}.off label{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-weight:800;cursor:pointer}.off input{position:absolute;opacity:0}
+.off b{flex:none;position:relative;width:76px;height:34px;border:3px solid var(--ink);border-radius:99px;background:#fffaf0;font-size:13px;line-height:28px;padding-left:34px}.off b::before{content:"OFF"}.off b::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:left .15s}
+.off :checked+b{background:var(--red);color:#fff4d9;padding-left:12px}.off :checked+b::before{content:"ON"}.off :checked+b::after{left:45px;background:#fff4d9}.off :focus-visible+b{outline:4px solid var(--red);outline-offset:3px}.off p{margin:0;font-size:14px}
 ul{list-style:none;margin-block:0;padding-bottom:56px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 li a{display:flex;flex-direction:column;height:100%;background:#fffaf0;color:inherit;text-decoration:none;border-radius:18px;overflow:hidden;box-shadow:0 6px 0 #d99a12;transition:transform .15s,box-shadow .15s}
 li a:hover{transform:translateY(-4px);box-shadow:0 10px 0 #d99a12}li a:active{transform:translateY(4px);box-shadow:0 2px 0 #d99a12}
@@ -27,10 +30,11 @@ footer{background:var(--ink);color:#fff4d9;padding-block:28px;font-size:15px}foo
 @media(min-width:561px){li:last-child{grid-column:1/-1}li:last-child a{flex-direction:row;align-items:center}li:last-child img{width:40%}}
 @media(max-width:900px){ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){ul{grid-template-columns:minmax(0,1fr)}li:first-child{grid-column:auto;grid-row:auto}}
-@media(prefers-reduced-motion:reduce){li a{transition:none}}
+@media(prefers-reduced-motion:reduce){li a,.off b::after{transition:none}}
 </style>
 </head><body>
 <header><h1>Hiroのゲーム</h1><p>自作の10本。登録なしで、ブラウザですぐ遊べます。</p></header>
+<div class="off" id="off" hidden><label><span>オフラインでもプレイできるようにしますか？</span><input type="checkbox" role="switch" id="offSw" aria-describedby="offMsg"><b aria-hidden="true"></b></label><p id="offMsg" role="status"></p></div>
 <main><ul>
 <li><a href="slot-hero/"><img src="shots/slot-hero.webp" width="960" height="640" alt=""><div><h2>勇者スロット</h2><p class="t"><span>ソロ</span></p><p class="k">RPG（スロットバトル）</p><p>スロットの出目で戦い、魔王の塔を登る。ベルで仲間を呼び、お宝の組み合わせで戦い方が変わる。</p></div></a></li>
 <li><a href="https://sinking-spaceship.vercel.app/" target="_blank" rel="noopener"><img src="shots/sinking-spaceship.webp" width="960" height="640" alt=""><div><h2>沈みかけの宇宙船</h2><p class="t"><span>ソロ</span><span class="m">マルチ協力 2〜3人</span><span class="n" id="net" hidden>ネット接続が必要</span></p><p class="k">アクション（サバイバル）</p><p>壊れかけの船を手分けして直し、エンジン部品を3つそろえて脱出する。</p></div></a></li>
@@ -43,12 +47,30 @@ footer{background:var(--ink);color:#fff4d9;padding-block:28px;font-size:15px}foo
 <li><a href="space-salvage/"><img src="shots/space-salvage.webp" width="960" height="640" alt="" loading="lazy"><div><h2>Space Salvage</h2><p class="t"><span>ソロ</span></p><p class="k">パズル（ローグライト）</p><p>壊れた宇宙船を直しながら進むローグライト。</p></div></a></li>
 <li><a href="maou-quest/"><img src="shots/maou-quest.webp" width="960" height="640" alt="" loading="lazy"><div><h2>魔王討伐クエスト</h2><p class="t"><span>ソロ</span></p><p class="k">RPG（コマンドバトル）</p><p>魔石を集めて武器を鍛え、魔王を倒す。コマンドを選んで進む。</p></div></a></li>
 </ul></main>
-<footer><div><p>進み具合は、お使いのブラウザの中に保存されます。</p><p id="off" hidden>オフラインの準備ができました。沈みかけの宇宙船と、ぷるっと連鎖の友だち対戦のほかは、ネットがなくても遊べます。</p><p id="ios" hidden>ホーム画面に追加して開くと、記録は新しく始まります。今の記録で続けるときは、Safariで開いてください。</p><a href="privacy/">プライバシーについて</a></div></footer>
+<footer><div><p>進み具合は、お使いのブラウザの中に保存されます。</p><p id="ios" hidden>ホーム画面に追加して開くと、記録は新しく始まります。今の記録で続けるときは、Safariで開いてください。</p><a href="privacy/">プライバシーについて</a></div></footer>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)},net=function(){$('net').hidden=navigator.onLine};
   net();addEventListener('online',net);addEventListener('offline',net);
-  if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='saved')$('off').hidden=false});navigator.serviceWorker.startMessages()}
+  // stats.js を読み終えてから、オフラインのスイッチを出す
+  addEventListener('DOMContentLoaded',function(){
+    var O=window.hgOffline,sw=$('offSw'),msg=$('offMsg');if(!O)return;
+    var T={no:'ONにすると、9本のゲームを端末に保存します（約4.4MB）。',ing:'保存しています。終わるまで、このページを開いたままにしてください。',
+      ok:'保存できました。沈みかけの宇宙船と、ぷるっと連鎖の友だち対戦のほかは、ネットがなくても遊べます。',
+      ng:'保存できませんでした。ネットにつながっているか確かめて、もう一度ONにしてください。',del:'端末に保存したゲームを消しました。遊んだ記録は残っています。'};
+    function fail(){if(!sw.checked)return;sw.checked=false;O.set(false).catch(function(){});msg.textContent=T.ng}
+    sw.checked=O.isOn();msg.textContent=sw.checked?T.ing:T.no;$('off').hidden=false;
+    if(sw.checked)caches.keys().then(function(n){if(sw.checked&&n.some(function(x){return !x.indexOf('hg-page-')}))msg.textContent=T.ok});
+    sw.onchange=function(){
+      if(sw.checked){msg.textContent=T.ing;O.set(true).catch(fail)}
+      else O.set(false).then(function(){if(!sw.checked)msg.textContent=T.del},function(){msg.textContent=T.no});
+    };
+    navigator.serviceWorker.addEventListener('message',function(e){
+      if(e.data==='saved'&&sw.checked)msg.textContent=T.ok;
+      if(e.data==='failed')fail();
+    });
+    navigator.serviceWorker.startMessages();
+  });
   // iPhone・iPadのSafariで開いているときだけ、記録の注意を出す
   if(navigator.standalone===false)$('ios').hidden=false;
 })();
