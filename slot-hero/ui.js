@@ -330,7 +330,7 @@ function treasure() {        // 3つから1つ。選ぶ→確定の2段階
 async function evolved() {   // 2つの遊び方がそろって、上位の遊び方になった
   const E = C.EVOLVE, b = C.BUILD[E.to];
   busy = true; render(); burst(260, 'coin'); SE.fever(); buzz([80, 40, 80, 40, 300]); shake($('cab'), 12); await banner(`${b.name}に\n進化！`, 2400); busy = false; render();
-  open(`<h2 tabindex="-1" autofocus>${b.name}に<br>進化！</h2><p>${E.from.map(k => C.BUILD[k].name).join('と')}を、両方きわめた。${S.gift ? `お宝を${S.gift}つまとめて手に入れた` : ''}</p><div class="gems3">${Object.keys(C.GEM).filter(g => C.GEM[g].build === E.to).map(g => `<div>${gemInfo(g)}</div>`).join('')}</div><button class="main" data-k="Space">つづける</button>`);
+  open(`<h2 tabindex="-1" autofocus>${b.name}に<br>進化！</h2><p>${E.from.map(k => C.BUILD[k].name).join('と')}を、両方きわめた。${S.gift ? `お宝を${S.gift}つまとめて手に入れた` : ''}</p><p><b>塔の魔王の、その先で…<br>「ゼロ」が、かならず待っている</b></p><div class="gems3">${Object.keys(C.GEM).filter(g => C.GEM[g].build === E.to).map(g => `<div>${gemInfo(g)}</div>`).join('')}</div><button class="main" data-k="Space">つづける</button>`);
   D.querySelector('.main').onclick = () => { D.close(); phase(); };
 }
 function owned() {           // 持っているお宝の説明
@@ -407,7 +407,7 @@ const kcol = (k, i) => [k.top[i], k.reels[i], k.bot[i]];
 async function kingMeet() {    // 出会い：消えるものを見せてから、いどむか帰るかを選ぶ
   if (!S.kt) { await talk(C.FOES.length + 1); S.kt = 1; save(); await leave(); }
   const N = C.KING, list = [`クリアの記録（${rec.wins}回・最短${rec.best}回転）`, `お宝図鑑（お宝${rec.gems.length}・遊び方${Object.keys(rec.builds).length}）`, `出会った仲間（${rec.met.length}匹）と、最大ダメージ（${fmt(rec.max)}）`, ...(rec.king ? ['大魔王の王冠と、黒い7'] : [])];
-  open(`<div class="kface">${pic('king')}</div><h2 tabindex="-1" autofocus>大魔王に、いどむ？</h2><p>育てた力は使えない。ドクロと7だけの台で、<b>777の並びを${N.heart}本</b>そろえれば勝ち。回し直しは、ぜんぶで${N.roll}回</p><div class="stake"><b>負けると、消えるもの</b><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul></div><div class="stake win"><b>勝つと、もらえるもの</b><ul>${rec.king ? '<li>大魔王をたおした回数+1（王冠と黒い7は、もう持っている）</li>' : '<li>お宝「黒い7」：次の冒険から、はじめに選べる</li><li>タイトルにかざる、大魔王の王冠</li>'}</ul></div>`);
+  open(`<div class="kface">${pic('king')}</div><h2 tabindex="-1" autofocus>大魔王に、いどむ？</h2><p>育てた力は使えない。ドクロと7だけの台で、<b>777の並びを${N.heart}本</b>そろえれば勝ち。回し直しは、ぜんぶで${C.kingRolls(S)}回${S.evo ? `（${C.BUILD[C.EVOLVE.to].name}は、${N.rollEvo - N.roll}回多い）` : ''}</p><div class="stake"><b>負けると、消えるもの</b><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul></div><div class="stake win"><b>勝つと、もらえるもの</b><ul>${rec.king ? '<li>大魔王をたおした回数+1（王冠と黒い7は、もう持っている）</li>' : '<li>お宝「黒い7」：次の冒険から、はじめに選べる</li><li>タイトルにかざる、大魔王の王冠</li>'}</ul></div>`);
   const go = await decide(D, [['<b>帰る</b>なにも失わない', '村に帰る'], ['<b>いどむ</b>負けたら、ぜんぶ最初から', '記録をかけて、いどむ']], 'どうするか選ぶ') === 1;
   D.close();
   if (go) { C.kingStart(S); save(); SE.fever(); buzz([80, 40, 200]); } else { S.king = ''; save(); }
@@ -422,7 +422,7 @@ function kingDraw(k = S.k) {
   const N = C.KING, on = k.on && !busy, o = on ? C.kingLook(k) : null, pips = (n, m) => Array.from({ length: m }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
   $('kg-foe').innerHTML = pips(k.foe, N.heart); $('kg-ft').textContent = `777の並び、あと${k.foe}本`;
   $('kg-hb').style.transform = `scaleX(${k.hp / N.hp})`; $('kg-ht').textContent = `${k.hp} / ${N.hp}`;
-  $('kg-roll').innerHTML = `<span>回し直し あと${k.roll}回</span>${pips(k.roll, N.roll)}`;
+  $('kg-roll').innerHTML = `<span>回し直し あと${k.roll}回</span>${pips(k.roll, k.max || N.rollEvo)}`;
   klight(o);
   kr.forEach((b, i) => { b.classList.toggle('can', on && k.roll > 0); b.setAttribute('aria-label', `${i + 1}本目 上から ${kcol(k, i).map(x => C.info(x).name).join('・')}${on && k.roll ? '。押すと回し直す' : ''}`); });
   $('kg-go').disabled = busy; $('kg-go').textContent = k.on ? 'これで決まり' : '回す';

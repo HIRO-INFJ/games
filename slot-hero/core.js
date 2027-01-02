@@ -319,7 +319,7 @@
     S.coin = Math.min(PURSE, S.coin);
     S.phase = S.hp <= 0 ? 'lose' : !dead ? 'ready' : S.floor === FOES.length - 1 ? 'win' : 'reward';
     S.calls = S.hp > 0 && S.phase !== 'win' ? o.joins : 0;
-    if (S.phase === 'win') S.king = rng() < KING.rate ? 'near' : '';      // 大魔王が現れるかは、勝った瞬間に決まる
+    if (S.phase === 'win') S.king = S.evo || rng() < KING.rate ? 'near' : '';      // 大魔王が現れるかは、勝った瞬間に決まる。セブンの申し子に進化していれば、かならず
     return r;
   }
   const cutSize = (S, id) => Math.min(S.bag[id], has(S, 'scissors') ? 2 : 1);
@@ -345,16 +345,17 @@
     S.falls++; S.back = CH(S) + 1; S.coin = 0; S.hp = S.max; meetFoe(S, (S.foe.lost || 0) + 1);   // 前に与えた傷が少し残る
     return true;
   }
-  // ---- 大魔王：塔の魔王に勝つと、たまに現れる。ドクロと7だけのリールで、育てた力は関係ない ----
-  // 7が3つの並び1本で heart を1つけずる。中段のドクロは1・2・3個で pain だけ痛い。回し直しは戦い全体で roll 回だけ
-  const KING = { name: '大魔王ゼロ', rate: .2, heart: 10, hp: 15, roll: 7, pain: [0, 1, 3, 6], seven: .5, dmg: 77777777 };
+  // ---- 大魔王：塔の魔王に勝つと、たまに現れる（セブンの申し子なら、かならず）。ドクロと7だけのリールで、育てた力は関係ない ----
+  // 7が3つの並び1本で heart を1つけずる。中段のドクロは1・2・3個で pain だけ痛い。回し直しは戦い全体で roll 回だけ（セブンの申し子は rollEvo 回）
+  const KING = { name: '大魔王ゼロ', rate: .2, heart: 10, hp: 15, roll: 5, rollEvo: 7, pain: [0, 1, 3, 6], seven: .5, dmg: 77777777 };
   const KFACES = [['seven', KING.seven], ['skull', 1 - KING.seven]];
   const kgrid = k => [k.reels, k.top, k.bot];
   const kdraw = (k, i, rng) => { for (const r of kgrid(k)) r[i] = pick(KFACES, rng); };
+  const kingRolls = S => S.evo ? KING.rollEvo : KING.roll;
   function kingStart(S) {        // いどむと、あとには引けない
     if (S.phase !== 'win' || S.king !== 'near') return false;
     S.phase = 'king'; S.king = 'fight';
-    S.k = { foe: KING.heart, hp: KING.hp, roll: KING.roll, on: false, spins: 0, reels: ['skull', 'seven', 'skull'], top: ['seven', 'skull', 'seven'], bot: ['seven', 'skull', 'seven'] };
+    S.k = { foe: KING.heart, hp: KING.hp, roll: kingRolls(S), max: kingRolls(S), on: false, spins: 0, reels: ['skull', 'seven', 'skull'], top: ['seven', 'skull', 'seven'], bot: ['seven', 'skull', 'seven'] };
     return true;
   }
   function kingSpin(S, rng = Math.random) {
@@ -394,5 +395,5 @@
     if (d?.v === 1 && d.phase !== 'win' && d.phase !== 'lose') for (const k of ['bag', 'up', 'party', 'coin']) if (d[k]) S[k] = d[k];
     return S;
   }
-  globalThis.Core = { GROW, grow, life, big, upped, fmt, KING, KFACES, kingStart, kingSpin, kingReroll, kingLook, kingHit, call, welcome, swap, calm, farewell, wild, BUILD, EVOLVE, rest, GEM, T, has, kind, amp, pals, PURSE, due, prepare, takeGem, style, blow, addSize, cutSize, SYM, ALLY, FOES, MULT, SIDE, LINES, KLINES, tall, open, grid, REROLL, GAUGE, FEVER, PARTY, BOOST, REST, VIGOR, GEAR, SIZE, CH, TRAIT, trait, CURSE, curse, form, wall, sealed, mask, kills, locked, canRetry, retry, load, info, power, faces, pick, newGame, hit, spin, cost, canReroll, reroll, groups, outcome, resolve, canReward, reward };
+  globalThis.Core = { GROW, grow, life, big, upped, fmt, KING, KFACES, kingRolls, kingStart, kingSpin, kingReroll, kingLook, kingHit, call, welcome, swap, calm, farewell, wild, BUILD, EVOLVE, rest, GEM, T, has, kind, amp, pals, PURSE, due, prepare, takeGem, style, blow, addSize, cutSize, SYM, ALLY, FOES, MULT, SIDE, LINES, KLINES, tall, open, grid, REROLL, GAUGE, FEVER, PARTY, BOOST, REST, VIGOR, GEAR, SIZE, CH, TRAIT, trait, CURSE, curse, form, wall, sealed, mask, kills, locked, canRetry, retry, load, info, power, faces, pick, newGame, hit, spin, cost, canReroll, reroll, groups, outcome, resolve, canReward, reward };
 }
