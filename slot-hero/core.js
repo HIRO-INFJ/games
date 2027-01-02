@@ -17,6 +17,7 @@
     fairy:  { name: 'ようせい',     art: 'fairy', kind: 'heal', base: 5,  step: 3, rate: 22 },
     cat:    { name: 'ねこ',         art: 'cat', kind: 'coin', base: 4,  step: 2, rate: 18 },
     dragon: { name: 'ドラゴン',     art: 'dragon', kind: 'atk',  base: 11, step: 5, rate: 10 },
+    bones:  { name: 'ガイコツ',     art: 'skeleton', kind: 'atk',  base: 6,  step: 3, rate: 10 },   // レア仲間。出るかどうかは T.bones で決まり、rate は仲間になったあとのLvアップの出やすさ
   };
   // hit は敵の攻撃力の順番（くり返す）。trait は敵のくせ（下の TRAIT）。5体で1章、最後がボス
   const FOES = [
@@ -101,22 +102,22 @@
     wide:  { name: '三段リール', art: 'window', hint: 'リールを3段にして、たくさんの並びをそろえる。3つ集めると山と谷の形も', full: '完成で、山と谷の形の並びも増える' },
     life:  { name: 'いのちの泉', art: 'healthpotion', hint: 'あふれるほど回復する' },
   };
-  const T = { skull3: 14, weak: .3, rich: .02, richMax: 1.5, interest: .2, interestMax: 10, magnet: 1.3, solo: 3, soloHit: 1, soloFaces: 2, crowd: .1, juke: 1, rainbow: 1, bulb: .02, bulbMax: 25, twin: 80, pure: .1, spill: 2, full: .5, spring: 2 };   // お宝の強さ
+  const T = { skull3: 14, weak: .3, rich: .03, richMax: 3, interest: .2, interestMax: 10, magnet: 4, solo: 3, soloHit: 1, soloFaces: 2, crowd: .05, juke: 1, rainbow: 1, bulb: .03, bulbMax: 25, twin: 160, pure: .1, spill: 2, full: .5, spring: 2, bones: .01, guard: .3, guardCat: .1 };   // お宝の強さ（guard・guardCat は、攻撃型の相棒とねこが守る強さ。bones は、ガイコツが仲間スロットに出る割合）
   const EVOLVE = { to: 'seven', from: ['skull', 'rich'] };      // from を両方そろえると to に進化し、そのお宝3つをまとめてもらう。to のお宝は、ふだんは並ばない
   const pc = n => Math.round(n * 100) + '%';
   // text＝説明、now＝いまの効き目（あるものだけ）、get＝手に入れた瞬間に起きること
   const GEM = {
-    crow:     { name: '黒いカラス', art: 'crow', build: 'skull', text: `ドクロで傷つかなくなり、剣と同じ強さで攻撃する。3つそろうと${T.skull3}倍。ドクロをふやせるようになる` },
-    shovel:   { name: '墓ほりシャベル', art: 'shovel', build: 'skull', text: 'ドクロが3個ふえる。中段にドクロが出るたび、フィーバーゲージ+1', get: S => S.bag.skull += 3 },
-    staff:    { name: 'のろいの杖', art: 'woodenstaff', build: 'skull', text: `中段のドクロ1つにつき、敵の攻撃が${pc(T.weak)}弱まる` },
+    crow:     { name: '黒いカラス', art: 'crow', build: 'skull', text: `ドクロで傷つかなくなり、剣と同じ強さで攻撃する。3つそろうと${T.skull3}倍。ドクロが2個ふえ、「1つふやす」でも2個ずつふやせる`, get: S => S.bag.skull += 2 },
+    shovel:   { name: '墓ほりシャベル', art: 'shovel', build: 'skull', text: 'ドクロが3個ふえ、このあともふやせるようになる。中段にドクロが出るたび、フィーバーゲージ+1。フィーバー中は、ドクロも剣と同じ強さで攻撃する', get: S => S.bag.skull += 3 },
+    staff:    { name: 'のろいの杖', art: 'woodenstaff', build: 'skull', text: `中段のドクロ1つにつき、敵の攻撃が${pc(T.weak)}弱まる。ドクロが1個ふえ、このあともふやせるようになる。フィーバー中は、ドクロも剣と同じ強さで攻撃する`, get: S => S.bag.skull += 1 },
     purse:    { name: 'がま口財布', art: 'coinpurse', build: 'rich', text: `持っているコイン1枚につき、攻撃+${pc(T.rich)}（最大+${pc(T.richMax)}）`, now: S => '+' + pc(rich(S)) },
     note:     { name: 'ふえるお札', art: 'banknote', build: 'rich', text: `戦いに勝つと、持っているコインが${T.interest * 10}割ふえる（最大${T.interestMax}枚）` },
     magnet:   { name: '金よせ磁石', art: 'magnet', build: 'rich', text: 'コインの絵柄で攻撃もする。持っているコインが多いほど痛い' },
-    paw:      { name: '肉球のお守り', art: 'pawprint', build: 'solo', text: `連れて行く仲間が1匹だけになり、効果が${T.solo}倍。どの仲間でも攻撃するようになる。ほかの仲間のLvは、その1匹に足される`, get: S => { if (S.party.length) { const a = S.party.reduce((x, y) => y.lv > x.lv ? y : x); a.lv = S.party.reduce((n, p) => n + p.lv, 0); S.party = [a]; } } },
+    paw:      { name: '肉球のお守り', art: 'pawprint', build: 'solo', text: `連れて行く仲間が1匹だけになり、効果が${T.solo}倍。どの仲間でも攻撃するようになる。「相棒ひとすじ」のお宝が2つになると、攻撃やコインの仲間は守りもする。ほかの仲間のLvは、その1匹に足される`, get: S => { if (S.party.length) { const a = S.party.reduce((x, y) => y.lv > x.lv ? y : x); a.lv = S.party.reduce((n, p) => n + p.lv, 0); S.party = [a]; } } },
     onigiri:  { name: 'はんぶんこおにぎり', art: 'onigiri', build: 'solo', text: `仲間が1匹だけなら、その絵柄が${T.soloFaces}個ふえる` },
     harp:     { name: 'きずなのハープ', art: 'harp', build: 'solo', text: '仲間の絵柄が3つそろうと、その仲間のLvが1上がる（1戦に1回）' },
     tent:     { name: 'みんなのテント', art: 'tent', build: 'crowd', text: `仲間をもう1匹連れて行ける。仲間1匹につき、全員の効果+${pc(T.crowd)}`, now: S => '+' + pc(T.crowd * S.party.length) },
-    juke:     { name: 'お祭りジュークボックス', art: 'jukebox', build: 'crowd', text: `ベルが2個ふえる。ベルがそろうと、仲間全員が働く`, get: S => S.bag.bell += 2 },
+    juke:     { name: 'お祭りジュークボックス', art: 'jukebox', build: 'crowd', text: `ベルが2個ふえる。ベルが3つそろうと、仲間全員が働く`, get: S => S.bag.bell += 2 },
     rainbow:  { name: 'にじの橋', art: 'rainbow', build: 'crowd', text: '中段の3つがぜんぶちがう絵柄なら、仲間全員が働く' },
     key:      { name: '7のかぎ', art: 'key', build: 'seven', text: 'セブンが1個ふえる。このあとも、リールにセブンをふやせるようになる', get: S => S.bag.seven += 1 },
     bulb:     { name: 'ひらめき電球', art: 'lightbulb', build: 'seven', text: `中段のセブンが化けるたび、ずっと攻撃+${pc(T.bulb)}（最大+${pc(T.bulb * T.bulbMax)}）`, now: S => '+' + pc(bulb(S)) },
@@ -138,8 +139,11 @@
   const rich = S => Math.min(T.richMax, T.rich * S.coin), bulb = S => T.bulb * Math.min(T.bulbMax, S.glow || 0), full = S => S.hp >= S.max;
   const pure = S => T.pure * Object.values(S.bag).filter(n => !n).length;
   const armed = S => has(S, 'crow');                       // ドクロが武器になっているか
+  const tame = S => S.party.some(p => p.id === 'bones');     // ガイコツがいる間は、ドクロで傷つかず、ガイコツの強さで攻撃する
+  const haunt = S => S.fever > 0 && (has(S, 'shovel') || has(S, 'staff'));      // カラスがなくても、フィーバー中だけはドクロが味方になる
+  const calm = S => armed(S) || tame(S) || haunt(S);
   const wild = (S, id) => id === 'seven' || id === 'skull' && has(S, 'black');      // どの絵柄にも化けるか
-  const kind = (S, id) => id === 'skull' && armed(S) ? 'atk' : info(id).kind;
+  const kind = (S, id) => id === 'skull' && calm(S) ? 'atk' : info(id).kind;
   const amp = S => 1 + (has(S, 'purse') ? rich(S) : 0) + (has(S, 'bulb') ? bulb(S) : 0) + (has(S, 'spear') ? pure(S) : 0) + (has(S, 'heart') && full(S) ? T.full : 0);
   const pals = S => has(S, 'paw') ? 1 : PARTY[CH(S)] + has(S, 'tent');       // 仲間の上限
   const palPower = S => has(S, 'paw') && S.party.length === 1 ? T.solo : has(S, 'tent') ? 1 + T.crowd * S.party.length : 1;
@@ -175,13 +179,14 @@
   const GEARED = ['sword', 'shield', 'heal'], big = (S, id) => ['coin', 'bell'].includes(info(id).kind) ? 1 : grow(S);
   const upped = (S, id) => power({ ...S, up: { ...S.up, [id]: (S.up[id] || 0) + 1 } }, id);      // 「強くする」を選んだあとの強さ
   const power = (S, id) => {
-    if (id === 'skull' && armed(S)) return power(S, 'sword');
+    if (id === 'skull' && (armed(S) || haunt(S))) return power(S, 'sword');
+    if (id === 'skull' && tame(S)) return power(S, 'bones');
     const a = S.party.find(p => p.id === id), x = info(id);
     if (a) return Math.round((x.base + x.step * (a.lv - 1)) * palPower(S)) * big(S, id);
     return (id === 'heal' && has(S, 'fountain') && full(S) ? T.spring : 1) * (x.base + x.step * (S.up[id] || 0) + (GEARED.includes(id) ? GEAR * CH(S) : 0)) * big(S, id);
   };
   const faces = S => [...Object.entries(S.bag), ...S.party.map(p => [p.id, ALLY_FACES + (has(S, 'onigiri') && S.party.length === 1 ? T.soloFaces : 0)])]
-    .map(([id, n]) => [id, !S.fever ? n : id === 'skull' && !armed(S) ? 0 : id === 'seven' ? n + 2 : n])   // フィーバー中はドクロなし・7が増える
+    .map(([id, n]) => [id, !S.fever ? n : id === 'skull' && !calm(S) ? 0 : id === 'seven' ? n + 2 : n])   // フィーバー中はドクロなし・7が増える
     .filter(f => f[1] > 0);
   function pick(list, rng) {
     let r = rng() * list.reduce((s, f) => s + f[1], 0);
@@ -235,7 +240,7 @@
       const rows = LINES[l], g = groups(rows.map((r, i) => g3[r][i]), S), m = l ? SIDE : MULT;
       if (!l) {
         o.as = g.as; o.skulls = g3[0].filter(id => id === 'skull').length;
-        if (has(S, 'black') && !armed(S)) o.self += 2 * o.skulls * power(S, 'skull');
+        if (has(S, 'black') && !calm(S)) o.self += 2 * o.skulls * power(S, 'skull');
         if (g.w === 2 && has(S, 'target')) big += T.twin * (CH(S) + 1) * grow(S);
         if (has(S, 'rainbow') && !g.w && Object.keys(g.n).length === 3) o.team += T.rainbow;
       }
@@ -244,15 +249,16 @@
         const k = kind(S, id), c = g.n[id];
         if (k === 'self') { if (!l) o.self += c * power(S, id); continue; }   // ドクロは中段だけ
         if (!m[c]) continue;
-        if (k === 'bell') { o.bell = Math.max(o.bell, c); o.joins += c - 1; } else o[k] += (id === 'skull' && c === 3 ? T.skull3 : m[c]) * power(S, id) * x;
+        if (k === 'bell') { o.bell = Math.max(o.bell, c); o.joins += c - 1; } else o[k] += (id === 'skull' && c === 3 && armed(S) ? T.skull3 : m[c]) * power(S, id) * x;
         if (ALLY[id] && k !== 'atk' && has(S, 'paw')) o.atk += Math.round(m[c] * power(S, id) * T.soloHit) * x * (k === 'coin' ? grow(S) : 1);
+        if (ALLY[id] && has(S, 'paw') && own(S, 'solo') > 1 && ['atk', 'coin'].includes(k)) o.def += Math.round(m[c] * power(S, id) * (k === 'coin' ? T.guardCat * grow(S) : T.guard)) * x;
         if (id === 'coin' && has(S, 'magnet')) o.atk += Math.round(m[c] * (power(S, id) + S.coin * T.magnet)) * x * grow(S);
         if (!l && id === 'sword' && c === 3 && has(S, 'axe')) o.stun = true;
         o.best = Math.max(o.best, c);
         if (c > 1) o.hits.push({ l, n: c, id });
       }
     });
-    if (o.joins && has(S, 'juke')) o.team += T.juke;
+    if (o.bell === 3 && has(S, 'juke')) o.team += T.juke;
     if (o.team) for (const p of S.party) o[ALLY[p.id].kind] += Math.round(o.team * power(S, p.id)) * x;      // 仲間がいっせいに働く
     if (has(S, 'herb')) o.atk += T.spill * (o.spill = Math.max(0, S.hp + o.heal - S.max));
     if (has(S, 'staff')) o.weak = Math.max(0, 1 - T.weak * o.skulls);
@@ -266,16 +272,19 @@
   // 仲間スロットを1回まわす（S.calls が残り回数）。同じ仲間ならLvアップ、新しい仲間なら S.guest で返事を待つ
   function call(S, rng = Math.random) {
     if (!S.calls || S.guest) return null;
-    const pool = S.party.length < pals(S) ? Object.keys(ALLY) : S.party.map(p => p.id);
-    const id = pick(pool.map(k => [k, ALLY[k].rate]), rng), old = S.party.find(p => p.id === id);
+    const pool = S.party.length < pals(S) ? Object.keys(ALLY).filter(k => k !== 'bones' || tame(S)) : S.party.map(p => p.id);
+    const id = !tame(S) && rng() < T.bones ? 'bones' : pick(pool.map(k => [k, ALLY[k].rate]), rng), old = S.party.find(p => p.id === id);
     S.calls--;
     if (old) old.lv++; else S.guest = id;
     return { id, lv: old ? old.lv : 1, pool, fresh: !old };
   }
+  const swap = S => S.party.length < pals(S) ? null : S.party.reduce((a, b) => b.lv < a.lv ? b : a);      // 満員のときに入れかわる、いちばんLvの低い仲間
   const farewell = S => Math.min(PURSE - S.coin, FAREWELL);      // 見送るともらえるコイン
   function welcome(S, yes) {
     if (!S.guest) return false;
-    if (yes) S.party.push({ id: S.guest, lv: 1 }); else S.coin += farewell(S);
+    const out = swap(S);
+    if (yes && out) out.id = S.guest;      // 入れかえるときは、Lvを引きつぐ
+    else if (yes) S.party.push({ id: S.guest, lv: 1 }); else S.coin += farewell(S);
     S.guest = null;
     return true;
   }
@@ -314,13 +323,14 @@
     return r;
   }
   const cutSize = (S, id) => Math.min(S.bag[id], has(S, 'scissors') ? 2 : 1);
+  const addSize = (S, id) => id === 'skull' && armed(S) ? 2 : 1;      // ドクロが武器になったら、2個ずつふやせる
   const canReward = (S, act, id) =>
-    act === 'add' ? (id === 'skull' ? armed(S) || has(S, 'black') : id === 'seven' ? has(S, 'key') : true)
+    act === 'add' ? (id === 'skull' ? own(S, 'skull') > 0 || has(S, 'black') || tame(S) : id === 'seven' ? has(S, 'key') : true)
       : act === 'up' ? SYM[id].step > 0
       : S.bag[id] > 0 && (id !== 'seven' || has(S, 'spear')) && Object.values(S.bag).reduce((a, b) => a + b, 0) - cutSize(S, id) >= 5;
   function reward(S, act, id) {
     if (S.phase !== 'reward' || !SYM[id] || !canReward(S, act, id)) return false;
-    if (act === 'add') S.bag[id]++; else if (act === 'up') S.up[id] = (S.up[id] || 0) + 1; else S.bag[id] -= cutSize(S, id);
+    if (act === 'add') S.bag[id] += addSize(S, id); else if (act === 'up') S.up[id] = (S.up[id] || 0) + 1; else S.bag[id] -= cutSize(S, id);
     S.floor++;
     if (S.floor % SIZE) S.hp = Math.min(S.max, S.hp + REST * grow(S)); else S.hp = S.max = life(CH(S));
     meetFoe(S); prepare(S);
@@ -384,5 +394,5 @@
     if (d?.v === 1 && d.phase !== 'win' && d.phase !== 'lose') for (const k of ['bag', 'up', 'party', 'coin']) if (d[k]) S[k] = d[k];
     return S;
   }
-  globalThis.Core = { GROW, grow, life, big, upped, fmt, KING, KFACES, kingStart, kingSpin, kingReroll, kingLook, kingHit, call, welcome, farewell, wild, BUILD, EVOLVE, rest, GEM, T, has, kind, amp, pals, PURSE, due, prepare, takeGem, style, blow, cutSize, SYM, ALLY, FOES, MULT, SIDE, LINES, KLINES, tall, open, grid, REROLL, GAUGE, FEVER, PARTY, BOOST, REST, VIGOR, GEAR, SIZE, CH, TRAIT, trait, CURSE, curse, form, wall, sealed, mask, kills, locked, canRetry, retry, load, info, power, faces, pick, newGame, hit, spin, cost, canReroll, reroll, groups, outcome, resolve, canReward, reward };
+  globalThis.Core = { GROW, grow, life, big, upped, fmt, KING, KFACES, kingStart, kingSpin, kingReroll, kingLook, kingHit, call, welcome, swap, calm, farewell, wild, BUILD, EVOLVE, rest, GEM, T, has, kind, amp, pals, PURSE, due, prepare, takeGem, style, blow, addSize, cutSize, SYM, ALLY, FOES, MULT, SIDE, LINES, KLINES, tall, open, grid, REROLL, GAUGE, FEVER, PARTY, BOOST, REST, VIGOR, GEAR, SIZE, CH, TRAIT, trait, CURSE, curse, form, wall, sealed, mask, kills, locked, canRetry, retry, load, info, power, faces, pick, newGame, hit, spin, cost, canReroll, reroll, groups, outcome, resolve, canReward, reward };
 }

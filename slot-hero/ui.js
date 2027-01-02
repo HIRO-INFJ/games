@@ -140,7 +140,7 @@ function render() {
   $('party').innerHTML = S.party.map(p => `<div>${art(p.id)}<small>Lv${p.lv}</small></div>`).join('') || '<div class="none">ベルを2つそろえると仲間が来る</div>';
   document.body.classList.toggle('fever', S.fever > 0); document.body.classList.toggle('rows3', C.tall(S));
   light(choose ? C.outcome(S).hits : []);
-  $('gauge').innerHTML = S.fever ? `<span>フィーバー中！</span><b>あと${S.fever}回転　効果${C.BOOST[C.CH(S)]}倍${C.has(S, 'crow') ? '' : '・ドクロなし'}</b>` : '<span>フィーバーまで</span>' + Array.from({ length: C.GAUGE }, (_, i) => `<i class="${i < S.gauge ? 'on' : ''}"></i>`).join('');
+  $('gauge').innerHTML = S.fever ? `<span>フィーバー中！</span><b>あと${S.fever}回転　効果${C.BOOST[C.CH(S)]}倍${C.calm(S) ? '' : '・ドクロなし'}</b>` : '<span>フィーバーまで</span>' + Array.from({ length: C.GAUGE }, (_, i) => `<i class="${i < S.gauge ? 'on' : ''}"></i>`).join('');
   $('gems').innerHTML = S.gems.map(g => `<button data-g="${g}" aria-label="${C.GEM[g].name}">${pic(C.GEM[g].art)}</button>`).join('') || '<span>まだない</span>';
   $('gems').querySelectorAll('button').forEach(b => b.onclick = () => { if (!busy) owned(); });
   $('chips').innerHTML = C.faces(S).map(([id, n]) => `<span>${art(id)} ${C.info(id).name}${C.power(S, id) > 1 ? ' ' + fmt(C.power(S, id)) : ''} ×${n}</span>`).join('');
@@ -247,7 +247,7 @@ const decide = (box, list, idle) => new Promise(done => {
   ok.onclick = () => done(sel);
 });
 async function meet() {      // 仲間スロットを1回。返事を待っている仲間がいれば、その続きから
-  const j = S.guest ? { id: S.guest, lv: 1, fresh: true } : C.call(S), a = C.ALLY[j.id], rare = j.id === 'dragon'; save();
+  const j = S.guest ? { id: S.guest, lv: 1, fresh: true } : C.call(S), a = C.ALLY[j.id], bones = j.id === 'bones', rare = bones || j.id === 'dragon'; save();
   open('<h2>仲間スロット！</h2><div class="reel" id="allyreel"><div class="strip"></div></div><div id="who" aria-live="polite" style="min-height:130px">だれが来るかな…</div>');
   const pool = (j.pool || Object.keys(C.ALLY)).map(k => [k, C.ALLY[k].rate]);
   if (j.pool) {
@@ -259,9 +259,9 @@ async function meet() {      // 仲間スロットを1回。返事を待って�
   SE.ally(); if (rare) SE.fever(); buzz([40, 30, 80]);
   $('allyreel').querySelector('.win').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)' }, { transform: 'scale(1)' }], 500);
   if (j.fresh) {
-    const n = C.faces({ ...S, fever: 0 }).reduce((t, f) => t + f[1], 0), m = C.faces({ ...S, fever: 0, party: [...S.party, { id: j.id, lv: 1 }] }).reduce((t, f) => t + f[1], 0), coin = C.farewell(S);
-    $('who').innerHTML = `<h2>${rare ? '激レア！ ' : ''}${a.name}が来た！</h2><p>${skill(j.id, 1)}。仲間 ${S.party.length} / ${C.pals(S)}匹</p>`;
-    const yes = await decide($('who'), [[`<b>仲間にする</b>リールの絵柄が${n}→${m}個。ほかの絵柄は出にくくなる`, `${a.name}を仲間にする`], [`<b>見送る</b>リールはそのまま。${coin ? `コイン+${coin}` : 'コインは満タン'}`, `${a.name}を見送る`]], 'どうするか選ぶ') === 0;
+    const n = C.faces({ ...S, fever: 0 }).reduce((t, f) => t + f[1], 0), out = C.swap(S), lv = out ? out.lv : 1, m = C.faces({ ...S, fever: 0, party: [...S.party.filter(p => p !== out), { id: j.id, lv }] }).reduce((t, f) => t + f[1], 0), coin = C.farewell(S);
+    $('who').innerHTML = `<h2>${rare ? '激レア！ ' : ''}${a.name}が来た！</h2><p>${skill(j.id, lv)}。${bones ? '<b>いっしょにいる間、ドクロで傷つかず、ガイコツと同じ強さで攻撃する。ドクロもふやせる</b>' : ''}${bones ? '<br>' : ''}仲間 ${S.party.length} / ${C.pals(S)}匹</p>`;
+    const yes = await decide($('who'), [[out ? `<b>${C.ALLY[out.id].name}と入れかえる</b>Lv${lv}を引きつぐ。${C.ALLY[out.id].name}とはお別れ` : `<b>仲間にする</b>リールの絵柄が${n}→${m}個。ほかの絵柄は出にくくなる`, `${a.name}を仲間にする`], [`<b>見送る</b>リールはそのまま。${coin ? `コイン+${coin}` : 'コインは満タン'}`, `${a.name}を見送る`]], 'どうするか選ぶ') === 0;
     C.welcome(S, yes); if (!yes && coin) SE.coin(); view.coin = S.coin; save();
   } else {
     $('who').innerHTML = `<h2>${rare ? '激レア！ ' : ''}${a.name}が Lv${j.lv} に！</h2><p>${skill(j.id, j.lv)}。リールに${a.name}の絵柄が出ると、前より強く活躍する</p><button class="main" data-k="Space">いっしょに行く</button>`;
@@ -280,7 +280,7 @@ function phase() {
     const next = { ...S, floor: S.floor + 1 };      // 強さは、次の戦いでの数字で見せる
     const row = (t, act, cls, f) => `<h3 class="row">${t}</h3><div class="pick ${cls}">${Object.keys(C.SYM).filter(id => C.canReward(S, act, id)).map(id => `<button data-a="${act}" data-i="${id}" aria-pressed="false"><span class="a">${art(id)}</span> ${C.SYM[id].name}<br>${f(id)}</button>`).join('')}</div>`;
     const boss = last(S.floor);
-    open(`<h2 tabindex="-1" autofocus>${boss ? `${nth(S.floor)} 突破！` : `${C.FOES[S.floor].name}に勝った！`}</h2><p>リールを1つ変えよう。${boss ? `HPは全回復<br><b>最大HP ${fmt(S.max)} → ${fmt(C.life(C.CH(S) + 1))}<br>自分も仲間も、強さの桁が上がる！</b>` : `HPも${fmt(C.REST * C.grow(S))}回復`}</p>` + row('1つふやす', 'add', '', id => `${S.bag[id]} → ${S.bag[id] + 1}個`) + row('強くする', 'up', 'up', id => `強さ+${fmt(C.upped(next, id) - C.power(next, id))}`) + row(C.has(S, 'scissors') ? '2個までへらす' : '1つへらす', 'cut', 'cut', id => `${S.bag[id]} → ${S.bag[id] - C.cutSize(S, id)}個`) + '<button class="main" id="ok" data-k="Space" disabled>変えたいものを選ぶ</button>');
+    open(`<h2 tabindex="-1" autofocus>${boss ? `${nth(S.floor)} 突破！` : `${C.FOES[S.floor].name}に勝った！`}</h2><p>リールを1つ変えよう。${boss ? `HPは全回復<br><b>最大HP ${fmt(S.max)} → ${fmt(C.life(C.CH(S) + 1))}<br>自分も仲間も、強さの桁が上がる！</b>` : `HPも${fmt(C.REST * C.grow(S))}回復`}</p>` + row('1つふやす', 'add', '', id => `${S.bag[id]} → ${S.bag[id] + C.addSize(S, id)}個`) + row('強くする', 'up', 'up', id => `強さ+${fmt(C.upped(next, id) - C.power(next, id))}`) + row(C.has(S, 'scissors') ? '2個までへらす' : '1つへらす', 'cut', 'cut', id => `${S.bag[id]} → ${S.bag[id] - C.cutSize(S, id)}個`) + '<button class="main" id="ok" data-k="Space" disabled>変えたいものを選ぶ</button>');
     // 連打のまま押しても決まらないよう、選ぶ→確定の2段階
     // 数字キー：まず段（1〜3）、次に絵柄。0で段の選び直し
     const heads = [...D.querySelectorAll('.row')], keys = on => heads.forEach((h, r) => {
@@ -291,7 +291,7 @@ function phase() {
     let sel; const ok = $('ok'), todo = { add: '1つふやす', up: '強くする' };
     D.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
       sel?.setAttribute('aria-pressed', false); sel = b; b.setAttribute('aria-pressed', true);
-      b.scrollIntoView({ block: 'nearest' }); ok.disabled = false; ok.textContent = `${C.SYM[b.dataset.i].name}を${b.dataset.a === 'cut' ? `${C.cutSize(S, b.dataset.i)}つへらす` : todo[b.dataset.a]}`;
+      b.scrollIntoView({ block: 'nearest' }); ok.disabled = false; ok.textContent = `${C.SYM[b.dataset.i].name}を${b.dataset.a === 'cut' ? `${C.cutSize(S, b.dataset.i)}つへらす` : b.dataset.a === 'add' ? `${C.addSize(S, b.dataset.i)}つふやす` : todo[b.dataset.a]}`;
     });
     ok.onclick = () => { if (sel && C.reward(S, sel.dataset.a, sel.dataset.i)) { SE.pair(); D.close(); save(); sync(); $('foe').animate([{ transform: 'translateY(-120px)' }, { transform: 'none' }], { duration: calm ? 1 : 450, easing: 'cubic-bezier(.3,1.5,.6,1)' }); phase(); } };
   } else if (S.phase === 'win' || S.phase === 'lose') {
@@ -500,7 +500,7 @@ async function enter(anew) {
   fresh(); await play(T, [{ transform: 'none' }, { transform: 'translateY(-100%)' }], { duration: 500, easing: 'cubic-bezier(.6,0,.8,.4)' });
   T.hidden = true; delete T.dataset.leaving; under(false); phase();
 }
-$('t-party').innerHTML = Object.keys(C.ALLY).map(art).join(''); $('t-boss').innerHTML = art(C.FOES.length - 1) + '<svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#ffd23f" stroke="#3a1512" stroke-width="4" stroke-linejoin="round" d="M6 36 3 11l14 10L30 4l13 17 14-10-3 25z"/><path fill="none" stroke="#1a1020" stroke-width="5" d="M23 20h13l-7 13"/></svg>';
+$('t-party').innerHTML = Object.keys(C.ALLY).filter(k => k !== 'bones').map(art).join(''); $('t-boss').innerHTML = art(C.FOES.length - 1) + '<svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#ffd23f" stroke="#3a1512" stroke-width="4" stroke-linejoin="round" d="M6 36 3 11l14 10L30 4l13 17 14-10-3 25z"/><path fill="none" stroke="#1a1020" stroke-width="5" d="M23 20h13l-7 13"/></svg>';
 $('t-go').onclick = () => enter(over() || S.phase === 'win' && S.king !== 'near');
 $('t-book').onclick = book;
 $('t-help').onclick = () => $('help').onclick();
