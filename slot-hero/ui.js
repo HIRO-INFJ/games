@@ -1,6 +1,6 @@
 // 画面・演出・音。ルールは core.js
 {
-const C = Core, $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const C = Core, fmt = C.fmt, $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const KIND = { atk: 'こうげき', def: 'ぼうぎょ', heal: 'かいふく', coin: 'コイン', self: 'じばく', bell: 'ベル' };
 const pic = a => SPRITES[a] ? `<canvas class="px" data-s="${a}"></canvas>` : a.includes('.') && a[0] !== '<' ? `<img src="${a}" alt="">` : a, art = id => pic((C.info(id) || C.FOES[id]).art);
 const nth = f => `第${(f / C.SIZE | 0) + 1}章`, last = f => f % C.SIZE === C.SIZE - 1;
@@ -79,8 +79,8 @@ async function banner(text, ms = 1000) {
   $('banner').textContent = text;
   await play($('banner'), [{ opacity: 0, transform: 'scale(2.2)' }, { opacity: 1, transform: 'scale(1)', offset: .18 }, { opacity: 1, transform: 'scale(1.06)', offset: .8 }, { opacity: 0, transform: 'scale(1.2)' }], { duration: ms });
 }
-function num(box, text, color, size = 34, dx = 0) {
-  const e = document.createElement('div'); e.className = 'num'; e.textContent = text; e.style.color = color; e.style.fontSize = size + 'px'; $(box).append(e);
+function num(box, text, color, size = 34, dx = 0) {      // 桁が多いときは、はみ出さない大きさにする
+  const e = document.createElement('div'); e.className = 'num'; if (typeof text === 'number') text = text.toLocaleString('ja-JP'); e.textContent = text; size = Math.min(size, $(box).clientWidth * .8 / (text.length * .68)); e.style.color = color; e.style.fontSize = size + 'px'; $(box).append(e);
   e.animate([{ transform: `translate(calc(-50% + ${dx}px),10px) scale(.4)` }, { transform: `translate(calc(-50% + ${dx}px),-16px) scale(1.15)`, offset: .25 }, { transform: `translate(calc(-50% + ${dx}px),-26px)`, opacity: 1, offset: .75 }, { transform: `translate(calc(-50% + ${dx}px),-50px)`, opacity: 0 }], 1100);
   setTimeout(() => e.remove(), 1080);
 }
@@ -133,17 +133,17 @@ function render() {
   curseShow();
   scenery($('scene').querySelector('svg'), C.CH(S));
   $('foe').firstElementChild.innerHTML = art(S.floor); $('foe').style.opacity = view.foe ? 1 : 0;
-  $('fb').style.transform = `scaleX(${view.foe / F.hp})`; $('ft').textContent = `${view.foe} / ${F.hp}`;
-  $('hb').style.transform = `scaleX(${view.hp / S.max})`; $('ht').textContent = `${view.hp} / ${S.max}`;
+  $('fb').style.transform = `scaleX(${view.foe / F.hp})`; $('ft').textContent = `${fmt(view.foe)} / ${fmt(F.hp)}`;
+  $('hb').style.transform = `scaleX(${view.hp / S.max})`; $('ht').textContent = `${fmt(view.hp)} / ${fmt(S.max)}`;
   $('coin').innerHTML = `${art('coin')} ${view.coin}`;
-  $('plan').innerHTML = `次の攻撃<b>${choose ? C.blow(S, C.outcome(S)) : C.hit(S)}</b>`;
+  $('plan').innerHTML = `次の攻撃<b>${fmt(choose ? C.blow(S, C.outcome(S)) : C.hit(S))}</b>`;
   $('party').innerHTML = S.party.map(p => `<div>${art(p.id)}<small>Lv${p.lv}</small></div>`).join('') || '<div class="none">ベルを2つそろえると仲間が来る</div>';
   document.body.classList.toggle('fever', S.fever > 0); document.body.classList.toggle('rows3', C.tall(S));
   light(choose ? C.outcome(S).hits : []);
   $('gauge').innerHTML = S.fever ? `<span>フィーバー中！</span><b>あと${S.fever}回転　効果${C.BOOST[C.CH(S)]}倍${C.has(S, 'crow') ? '' : '・ドクロなし'}</b>` : '<span>フィーバーまで</span>' + Array.from({ length: C.GAUGE }, (_, i) => `<i class="${i < S.gauge ? 'on' : ''}"></i>`).join('');
   $('gems').innerHTML = S.gems.map(g => `<button data-g="${g}" aria-label="${C.GEM[g].name}">${pic(C.GEM[g].art)}</button>`).join('') || '<span>まだない</span>';
   $('gems').querySelectorAll('button').forEach(b => b.onclick = () => { if (!busy) owned(); });
-  $('chips').innerHTML = C.faces(S).map(([id, n]) => `<span>${art(id)} ${C.info(id).name}${C.power(S, id) > 1 ? ' ' + C.power(S, id) : ''} ×${n}</span>`).join('');
+  $('chips').innerHTML = C.faces(S).map(([id, n]) => `<span>${art(id)} ${C.info(id).name}${C.power(S, id) > 1 ? ' ' + fmt(C.power(S, id)) : ''} ×${n}</span>`).join('');
   const g = choose ? C.groups(C.mask(S)[0], S) : null;
   reels.forEach((r, i) => {
     const id = S.reels[i], k = C.wild(S, id) ? g?.as : id;
@@ -155,8 +155,8 @@ function render() {
   if (busy) return;
   if (choose) {
     const o = C.outcome(S), kill = C.kills(S, o), b = C.blow(S, o), t = Math.max(0, b - o.def) + o.self;
-    const parts = Object.keys(KIND).filter(k => o[k] && !(k === 'bell' && !o.joins)).map(k => k === 'bell' ? '仲間が来る！' : `${KIND[k]} ${o[k]}`);
-    $('say').innerHTML = `<em>${o.jackpot ? '777！' : parts.join('　') || 'なにも起きない'}</em><br>${kill ? 'これで倒せる！' : o.atk >= S.foe.hp - C.wall(S) ? '魔王の姿が変わる！' : o.stun ? '敵はひるむ！' : `受けるダメージ ${t}`}　${S.free ? `リールを押すと${C.tall(S) ? '縦1本' : '1本'}回し直せる（無料）` : S.coin >= C.cost(S) ? `回し直しはコイン${C.cost(S)}枚` : ''}`;
+    const parts = Object.keys(KIND).filter(k => o[k] && !(k === 'bell' && !o.joins)).map(k => k === 'bell' ? '仲間が来る！' : `${KIND[k]} ${fmt(o[k])}`);
+    $('say').innerHTML = `<em>${o.jackpot ? '777！' : parts.join('　') || 'なにも起きない'}</em><br>${kill ? 'これで倒せる！' : o.atk >= S.foe.hp - C.wall(S) ? '魔王の姿が変わる！' : o.stun ? '敵はひるむ！' : `受けるダメージ ${fmt(t)}`}　${S.free ? `リールを押すと${C.tall(S) ? '縦1本' : '1本'}回し直せる（無料）` : S.coin >= C.cost(S) ? `回し直しはコイン${C.cost(S)}枚` : ''}`;
   } else $('say').innerHTML = C.curse(S) ? `<em>のろい「${C.CURSE[C.curse(S)].name}」</em><br>この回は、${C.CURSE[C.curse(S)].text(S)}` : S.fever ? `<em>効果${C.BOOST[C.CH(S)]}倍のチャンス！</em>` : C.tall(S) ? `中段は2つから。ほかの${C.open(S).length - 1}本は3つで3倍` : 'そろえるほど強くなる。2つで3倍、3つで6倍';
 }
 const sync = () => { view = { hp: S.hp, foe: S.foe.hp, coin: S.coin }; render(); };
@@ -205,17 +205,17 @@ async function again(i) {
 }
 async function act() {
   busy = true; const r = C.resolve(S), now = { ...S }; save(); $('go').disabled = true; reels.forEach(e => e.classList.remove('can', 'hit')); light([]);
-  const bar = () => { $('fb').style.transform = `scaleX(${view.foe / C.FOES[S.floor].hp})`; $('ft').textContent = `${view.foe} / ${C.FOES[S.floor].hp}`; $('hb').style.transform = `scaleX(${view.hp / S.max})`; $('ht').textContent = `${view.hp} / ${S.max}`; $('coin').innerHTML = `${art('coin')} ${view.coin}`; };
+  const bar = () => { $('fb').style.transform = `scaleX(${view.foe / C.FOES[S.floor].hp})`; $('ft').textContent = `${fmt(view.foe)} / ${fmt(C.FOES[S.floor].hp)}`; $('hb').style.transform = `scaleX(${view.hp / S.max})`; $('ht').textContent = `${fmt(view.hp)} / ${fmt(S.max)}`; $('coin').innerHTML = `${art('coin')} ${view.coin}`; };
   rec.max = Math.max(rec.max, r.atk);
-  if (r.atk) { view.foe = now.foe.hp - (r.regen || 0); SE.hit(); shake($('foe'), Math.min(24, 6 + r.atk / 3)); num('scene', r.atk, '#ffd23f', Math.min(90, 36 + r.atk)); bar(); await sleep(450); }
-  if (r.heal) { view.hp = Math.min(S.max, view.hp + r.heal); SE.heal(); num('cab', '+' + r.heal, '#9ff0b8', 32, -90); bar(); await sleep(260); }
+  if (r.atk) { view.foe = now.foe.hp - (r.regen || 0); SE.hit(); const big = Math.min(1, r.atk / C.FOES[S.floor].hp * 2); shake($('foe'), 6 + 18 * big); num('scene', r.atk, '#ffd23f', 36 + 54 * big); bar(); await sleep(450); }
+  if (r.heal) { view.hp = Math.min(S.max, view.hp + r.heal); SE.heal(); num('cab', '+' + fmt(r.heal), '#9ff0b8', 32, -90); bar(); await sleep(260); }
   if (r.coin || r.bonus) { view.coin = now.coin + (r.stolen || 0); SE.coin(); const q = $('coin').getBoundingClientRect(); burst(10 + r.coin * 2, 'coin', q.x, q.y); bar(); await sleep(260); }
   if (!now.foe.hp) {
     $('foe').style.opacity = 0; burst(r.bonus ? 120 : 50, r.bonus ? 'coin' : '', innerWidth * (innerWidth < 900 ? .5 : .25), $('foe').getBoundingClientRect().bottom); buzz(60);
     if (r.bonus) { SE.triple(); await banner(`オーバーキル！\nコイン+${r.bonus}`, 1400); } else await sleep(500);
   } else if (r.blow) {
     await sleep(120); $('foe').animate([{ transform: 'none' }, { transform: 'translateY(26px) scale(1.18)' }, { transform: 'none' }], 300);
-    if (r.taken) { SE.hurt(); shake($('cab')); buzz(40); num('cab', '-' + r.taken, '#fff', 40); } else { tone(700, 0, .12, 'triangle', .12); num('cab', 'ぼうぎょ成功！', '#7be0d0', 28); }
+    if (r.taken) { SE.hurt(); shake($('cab')); buzz(40); num('cab', '-' + fmt(r.taken), '#fff', 40); } else { tone(700, 0, .12, 'triangle', .12); num('cab', 'ぼうぎょ成功！', '#7be0d0', 28); }
   }
   if (r.form) {
     $('foe').dataset.form = r.form; SE.fever(); buzz([60, 40, 120]); burst(80); shake($('foe'), 20);
@@ -224,8 +224,8 @@ async function act() {
   if (r.stun && now.foe.hp) num('scene', 'ひるんだ！', '#7be0d0', 30);
   if (r.interest) { num('cab', `お札 コイン+${r.interest}`, '#ffd23f', 26); SE.coin(); }
   for (const id of r.grew) { num('cab', `${C.ALLY[id].name} Lv+1`, '#9ff0b8', 28); SE.ally(); await sleep(350); }
-  if (r.self) num('cab', `ドクロ -${r.self}`, '#fff', 28, 90);
-  const quirk = r.stolen ? `コイン -${r.stolen}` : r.regen ? `さいせい +${r.regen}` : r.drained ? 'ゲージ -1' : '';
+  if (r.self) num('cab', `ドクロ -${fmt(r.self)}`, '#fff', 28, 90);
+  const quirk = r.stolen ? `コイン -${r.stolen}` : r.regen ? `さいせい +${fmt(r.regen)}` : r.drained ? 'ゲージ -1' : '';
   if (quirk) { num('scene', quirk, '#ffb3a8', 26); tone(300, 0, .2, 'sawtooth', .05, 180); }
   view.hp = now.hp; view.foe = now.foe.hp; view.coin = now.coin; bar(); await sleep(450);
   while (S.calls || S.guest) { await meet(); render(); }
@@ -238,7 +238,7 @@ $('go').onclick = () => { if (busy) return; wake(); S.phase === 'ready' && !S.of
 const D = $('dlg'); D.addEventListener('cancel', e => e.preventDefault());
 let openedAt = 0;
 const open = html => { openedAt = Date.now(); D.innerHTML = html; if (!D.open) D.showModal(); D.scrollTop = 0; };
-const skill = (id, lv) => { const a = C.ALLY[id]; return `${KIND[a.kind]} ${a.base + a.step * (lv - 1)}`; };
+const skill = (id, lv) => { const a = C.ALLY[id]; return `${KIND[a.kind]} ${fmt((a.base + a.step * (lv - 1)) * C.big(S, id))}`; };
 // 2つから選ぶ→確定。連打では決まらない。list は [ボタンの中身, 確定ボタンの文字]
 const decide = (box, list, idle) => new Promise(done => {
   box.insertAdjacentHTML('beforeend', `<div class="two">${list.map(([h], i) => `<button data-k="${i + 1}" aria-pressed="false">${h}</button>`).join('')}</div><button class="main" id="ok" data-k="Space" disabled>${idle}</button>`);
@@ -277,9 +277,10 @@ function phase() {
   if ((S.phase === 'ready' || S.phase === 'win') && S.told < story()) { tell(); return; }
   if (S.phase === 'ready' && S.offer) { treasure(); return; }
   if (S.phase === 'reward') {
+    const next = { ...S, floor: S.floor + 1 };      // 強さは、次の戦いでの数字で見せる
     const row = (t, act, cls, f) => `<h3 class="row">${t}</h3><div class="pick ${cls}">${Object.keys(C.SYM).filter(id => C.canReward(S, act, id)).map(id => `<button data-a="${act}" data-i="${id}" aria-pressed="false"><span class="a">${art(id)}</span> ${C.SYM[id].name}<br>${f(id)}</button>`).join('')}</div>`;
     const boss = last(S.floor);
-    open(`<h2 tabindex="-1" autofocus>${boss ? `${nth(S.floor)} 突破！` : `${C.FOES[S.floor].name}に勝った！`}</h2><p>リールを1つ変えよう。${boss ? `HPは全回復<br><b>最大HP+${C.VIGOR}、剣・盾・回復の強さ+${C.GEAR}</b>` : `HPも${C.REST}回復`}</p>` + row('1つふやす', 'add', '', id => `${S.bag[id]} → ${S.bag[id] + 1}個`) + row('強くする', 'up', 'up', id => `${C.power(S, id)} → ${C.power(S, id) + C.SYM[id].step}`) + row(C.has(S, 'scissors') ? '2個までへらす' : '1つへらす', 'cut', 'cut', id => `${S.bag[id]} → ${S.bag[id] - C.cutSize(S, id)}個`) + '<button class="main" id="ok" data-k="Space" disabled>変えたいものを選ぶ</button>');
+    open(`<h2 tabindex="-1" autofocus>${boss ? `${nth(S.floor)} 突破！` : `${C.FOES[S.floor].name}に勝った！`}</h2><p>リールを1つ変えよう。${boss ? `HPは全回復<br><b>最大HP ${fmt(S.max)} → ${fmt(C.life(C.CH(S) + 1))}<br>自分も仲間も、強さの桁が上がる！</b>` : `HPも${fmt(C.REST * C.grow(S))}回復`}</p>` + row('1つふやす', 'add', '', id => `${S.bag[id]} → ${S.bag[id] + 1}個`) + row('強くする', 'up', 'up', id => `強さ+${fmt(C.upped(next, id) - C.power(next, id))}`) + row(C.has(S, 'scissors') ? '2個までへらす' : '1つへらす', 'cut', 'cut', id => `${S.bag[id]} → ${S.bag[id] - C.cutSize(S, id)}個`) + '<button class="main" id="ok" data-k="Space" disabled>変えたいものを選ぶ</button>');
     // 連打のまま押しても決まらないよう、選ぶ→確定の2段階
     // 数字キー：まず段（1〜3）、次に絵柄。0で段の選び直し
     const heads = [...D.querySelectorAll('.row')], keys = on => heads.forEach((h, r) => {
@@ -299,7 +300,7 @@ function phase() {
     S.done = w; save();
     const min = Math.max(1, Math.round(S.sec / 60)), pals = `<p>${S.party.length ? '仲間：' + S.party.map(p => `${art(p.id)} Lv${p.lv}`).join('　') : 'まだ仲間に会えていない'}</p>`;
     open(w ? `<div class="big">👑</div><h2>運は、世界にかえった</h2>${C.style(S) ? `<p class="sty">${pic(C.BUILD[C.style(S)].art)} ${C.BUILD[C.style(S)].name}</p>` : ''}<p>${S.spins}回転・約${min}分でクリア${S.falls ? `　やり直し ${S.falls}回` : '　一度も負けなかった！'}</p>${pals}<p class="got">${S.gems.map(g => pic(C.GEM[g].art)).join('')}</p>${records()}${S.king === 'near' ? '<button class="main" id="new" data-k="Space">…スロの様子が、おかしい</button>' : '<button class="main" id="new" data-k="Space">もう1回、まわす！</button><button class="sub" id="home" data-k="0">タイトルへ</button>'}`
-      : `<div class="big" style="display:grid;place-items:center">${pic(Tale.CAST.suro.art)}</div><h2>「はずれたら、<br>もう1回！」</h2><p>${C.FOES[S.floor].name}の残りHPは ${S.foe.hp}<br>同じ敵からやり直せる。リールも仲間もコインもそのままで、敵には前の傷が少し残る${S.foe.lost ? '。敵もつかれて、攻撃が弱まってきた！' : ''}</p>${pals}<button class="main" id="new" data-k="Space">もう1回いどむ</button><button class="sub" id="home" data-k="0">タイトルへ</button>`);
+      : `<div class="big" style="display:grid;place-items:center">${pic(Tale.CAST.suro.art)}</div><h2>「はずれたら、<br>もう1回！」</h2><p>${C.FOES[S.floor].name}の残りHPは ${fmt(S.foe.hp)}<br>同じ敵からやり直せる。リールも仲間もコインもそのままで、敵には前の傷が少し残る${S.foe.lost ? '。敵もつかれて、攻撃が弱まってきた！' : ''}</p>${pals}<button class="main" id="new" data-k="Space">もう1回いどむ</button><button class="sub" id="home" data-k="0">タイトルへ</button>`);
     openedAt += 900;   // 結果を見逃さないよう、少し長めに連打を無視
     if ($('home')) $('home').onclick = showTitle;
     $('new').onclick = () => { D.close(); if (w && S.king === 'near') { kingMeet(); return; } if (w) S = C.newGame(rec.king); else C.retry(S); save(); fresh(); };
@@ -389,10 +390,10 @@ async function talk(f) {
   next = () => {};
 }
 K.onclick = () => { wake(); next(); };
-const records = () => `<h3>これまでの記録</h3><p style="text-align:start">クリア ${rec.wins}回　最短 ${rec.best ? rec.best + '回転' : 'まだなし'}　最大ダメージ ${rec.max}<br>出会った仲間 ${rec.met.length} / ${Object.keys(C.ALLY).length}　${Object.keys(C.ALLY).map(k => rec.met.includes(k) ? art(k) : '？').join(' ')}<br>見つけたお宝 ${rec.gems.length} / ${allGems()}　クリアした遊び方 ${Object.keys(rec.builds).length} / ${Object.keys(C.BUILD).length}</p>`;
+const records = () => `<h3>これまでの記録</h3><p style="text-align:start">クリア ${rec.wins}回　最短 ${rec.best ? rec.best + '回転' : 'まだなし'}　最大ダメージ ${fmt(rec.max)}<br>出会った仲間 ${rec.met.length} / ${Object.keys(C.ALLY).length}　${Object.keys(C.ALLY).map(k => rec.met.includes(k) ? art(k) : '？').join(' ')}<br>見つけたお宝 ${rec.gems.length} / ${allGems()}　クリアした遊び方 ${Object.keys(rec.builds).length} / ${Object.keys(C.BUILD).length}</p>`;
 $('help').onclick = () => {
   if (busy) return;
-  open(`<h2>遊び方</h2><ul><li>回して、出た絵柄で戦う。全5章、章ごとに5戦。塔の魔王に勝てばクリア。</li><li>負けても同じ敵からやり直せる。何度も負けると、敵も弱っていく。途中でやめても続きから遊べる。</li><li>同じ絵柄は2つで3倍、3つで6倍の効果。</li><li>しるし「${C.BUILD.wide.name}」のお宝を取ると、リールが3段になる。取るごとにそろう並びがふえ、3つ集めると山と谷の形もそろう。中段以外の並びは、3つそろうと3倍。ドクロが痛いのは中段だけ。</li><li>止まったリールを押すと回し直せる。戦いごとに1回無料、そのあとはコイン。同じ戦いで使うほど高くなる。</li><li>名前の下に「くせ」が出る敵もいる。「からめとり」の敵は、暗くなったリールを回し直せない。</li><li>第5章の敵は「のろい」を使う（むらさきの札）。こうげき半分、リール1本が効かない、中段しかそろわない、1回のダメージに上限がある、の4つ。回すたびに入れかわり、のろいのない回もある。塔の魔王は、HPが減ると2回姿を変える。</li><li>お宝は、旅のはじめと、各章の途中、ボスのあとに1つずつもらえる。同じしるしを3つ集めると遊び方が完成。3つのうち1つは、集めかけのしるしが出やすい。</li><li>${C.EVOLVE.from.map(k => C.BUILD[k].name).join('と')}を、1回の冒険で両方完成させると、${C.BUILD[C.EVOLVE.to].name}に進化する。お宝も3つまとめてもらえる。</li><li>コインは${C.PURSE}枚まで持てる。</li><li>${art('bell')}を2つそろえると仲間スロットが回る。仲間は3人（第4章から4人）まで、同じ仲間や満員のあとはレベルアップ。</li><li>新しい仲間は、見送ってもいい（コイン+2）。仲間がふえるほど、ほかの絵柄は出にくくなる。</li><li>${art('seven')}はどの絵柄にも化ける。777は大当たり。</li><li>そろえるとゲージがたまり、満タンで${C.FEVER}回転のフィーバー。</li><li>回転中に台を押すと早送り。</li><li class="kbd">キーボード：スペースで回す・決める・早送り、1〜3でリールの回し直し。ほかの場面では、ボタンに出ている数字を押す。</li></ul>${records()}<button class="main" data-k="Space">とじる</button><button class="sub" id="bk" data-k="4">お宝図鑑</button>${$('title').hidden ? '<button class="sub" id="reread" data-k="3">この章のお話を読み返す</button><button class="sub" id="home" data-k="0">タイトルへ</button>' : ''}`);
+  open(`<h2>遊び方</h2><ul><li>回して、出た絵柄で戦う。全5章、章ごとに5戦。塔の魔王に勝てばクリア。章が進むと、自分も敵も強さの桁が上がる。</li><li>負けても同じ敵からやり直せる。何度も負けると、敵も弱っていく。途中でやめても続きから遊べる。</li><li>同じ絵柄は2つで3倍、3つで6倍の効果。</li><li>しるし「${C.BUILD.wide.name}」のお宝を取ると、リールが3段になる。取るごとにそろう並びがふえ、3つ集めると山と谷の形もそろう。中段以外の並びは、3つそろうと3倍。ドクロが痛いのは中段だけ。</li><li>止まったリールを押すと回し直せる。戦いごとに1回無料、そのあとはコイン。同じ戦いで使うほど高くなる。</li><li>名前の下に「くせ」が出る敵もいる。「からめとり」の敵は、暗くなったリールを回し直せない。</li><li>第5章の敵は「のろい」を使う（むらさきの札）。こうげき半分、リール1本が効かない、中段しかそろわない、1回のダメージに上限がある、の4つ。回すたびに入れかわり、のろいのない回もある。塔の魔王は、HPが減ると2回姿を変える。</li><li>お宝は、旅のはじめと、各章の途中、ボスのあとに1つずつもらえる。同じしるしを3つ集めると遊び方が完成。3つのうち1つは、集めかけのしるしが出やすい。</li><li>${C.EVOLVE.from.map(k => C.BUILD[k].name).join('と')}を、1回の冒険で両方完成させると、${C.BUILD[C.EVOLVE.to].name}に進化する。お宝も3つまとめてもらえる。</li><li>コインは${C.PURSE}枚まで持てる。</li><li>${art('bell')}を2つそろえると仲間スロットが回る。仲間は3人（第4章から4人）まで、同じ仲間や満員のあとはレベルアップ。</li><li>新しい仲間は、見送ってもいい（コイン+2）。仲間がふえるほど、ほかの絵柄は出にくくなる。</li><li>${art('seven')}はどの絵柄にも化ける。777は大当たり。</li><li>そろえるとゲージがたまり、満タンで${C.FEVER}回転のフィーバー。</li><li>回転中に台を押すと早送り。</li><li class="kbd">キーボード：スペースで回す・決める・早送り、1〜3でリールの回し直し。ほかの場面では、ボタンに出ている数字を押す。</li></ul>${records()}<button class="main" data-k="Space">とじる</button><button class="sub" id="bk" data-k="4">お宝図鑑</button>${$('title').hidden ? '<button class="sub" id="reread" data-k="3">この章のお話を読み返す</button><button class="sub" id="home" data-k="0">タイトルへ</button>' : ''}`);
   $('bk').onclick = book;
   if ($('reread')) $('reread').onclick = async () => { D.close(); const c = C.CH(S) * C.SIZE; for (let f = c; f <= Math.min(S.told, c + 4); f++) if (Tale.STORY[f]) await talk(f); await leave(); phase(); };
   if ($('home')) $('home').onclick = showTitle;
@@ -405,7 +406,7 @@ scenery(G.querySelector('svg'), 4); $('kg-pic').innerHTML = pic('king');
 const kcol = (k, i) => [k.top[i], k.reels[i], k.bot[i]];
 async function kingMeet() {    // 出会い：消えるものを見せてから、いどむか帰るかを選ぶ
   if (!S.kt) { await talk(C.FOES.length + 1); S.kt = 1; save(); await leave(); }
-  const N = C.KING, list = [`クリアの記録（${rec.wins}回・最短${rec.best}回転）`, `お宝図鑑（お宝${rec.gems.length}・遊び方${Object.keys(rec.builds).length}）`, `出会った仲間（${rec.met.length}匹）と、最大ダメージ（${rec.max}）`, ...(rec.king ? ['大魔王の王冠と、黒い7'] : [])];
+  const N = C.KING, list = [`クリアの記録（${rec.wins}回・最短${rec.best}回転）`, `お宝図鑑（お宝${rec.gems.length}・遊び方${Object.keys(rec.builds).length}）`, `出会った仲間（${rec.met.length}匹）と、最大ダメージ（${fmt(rec.max)}）`, ...(rec.king ? ['大魔王の王冠と、黒い7'] : [])];
   open(`<div class="kface">${pic('king')}</div><h2 tabindex="-1" autofocus>大魔王に、いどむ？</h2><p>育てた力は使えない。ドクロと7だけの台で、<b>777の並びを${N.heart}本</b>そろえれば勝ち。回し直しは、ぜんぶで${N.roll}回</p><div class="stake"><b>負けると、消えるもの</b><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul></div><div class="stake win"><b>勝つと、もらえるもの</b><ul>${rec.king ? '<li>大魔王をたおした回数+1（王冠と黒い7は、もう持っている）</li>' : '<li>お宝「黒い7」：次の冒険から、はじめに選べる</li><li>タイトルにかざる、大魔王の王冠</li>'}</ul></div>`);
   const go = await decide(D, [['<b>帰る</b>なにも失わない', '村に帰る'], ['<b>いどむ</b>負けたら、ぜんぶ最初から', '記録をかけて、いどむ']], 'どうするか選ぶ') === 1;
   D.close();
@@ -487,7 +488,7 @@ function showTitle() {
   const deep = S.phase === 'king' || S.phase === 'win' && S.king === 'near', going = deep || S.phase !== 'win' && (S.spins > 0 || S.told >= 0);      // deep＝大魔王の前
   $('t-go').innerHTML = deep ? 'つづきから<small>大魔王が、まっている</small>' : going ? `つづきから<small>${nth(S.floor)} ${Tale.CHAPTERS[C.CH(S)].name}　${last(S.floor) ? 'ボス' : `${S.floor % C.SIZE + 1}戦目`}</small>` : 'はじめる'; $('t-new').hidden = !going || S.phase === 'king';      // いどんだあとは、逃げられない
   $('t-boss').classList.toggle('crowned', rec.king > 0);
-  $('t-rec').textContent = rec.wins ? `${rec.king ? `👑 大魔王を${rec.king}回たおした　` : ''}クリア ${rec.wins}回　最短 ${rec.best}回転` : rec.max ? `最大ダメージ ${rec.max}　出会った仲間 ${rec.met.length} / ${Object.keys(C.ALLY).length}` : '';
+  $('t-rec').textContent = rec.wins ? `${rec.king ? `👑 大魔王を${rec.king}回たおした　` : ''}クリア ${rec.wins}回　最短 ${rec.best}回転` : rec.max ? `最大ダメージ ${fmt(rec.max)}　出会った仲間 ${rec.met.length} / ${Object.keys(C.ALLY).length}` : '';
   T.hidden = false; under(true);
   T.getAnimations().forEach(a => a.cancel());
 }
