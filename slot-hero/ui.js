@@ -377,7 +377,7 @@ async function talk(f) {
     const full = card ? '' : text, put = n => { $('tk-text').innerHTML = `${full.slice(0, n)}<i>${full.slice(n)}</i>`; };
     $('tk-name').textContent = c ? c.name : ''; $('tk-live').textContent = (c ? c.name + '：' : '') + (card ? Tale.CHAPTERS[text].name : text);
     $('tk-next').textContent = card ? '冒険に出る' : at === lines.length - 1 ? (f === C.FOES.length ? 'おわり' : f > C.FOES.length ? 'つぎへ' : 'たたかう') : 'つぎへ';
-    $('tk-skip').style.visibility = card ? 'hidden' : '';
+    $('tk-skip').hidden = card;   // 場所ごと消して、残ったボタンを横幅いっぱいにする
     if (calm) i = full.length; put(i);
     await new Promise(ok => {      // 1回目の押しで全文、2回目で次へ
       const timer = setInterval(() => { if (i < full.length) { put(++i); if (i % 3 === 1 && c) tone(who === 'suro' ? 520 : who === 'maou' ? 130 : who === 'king' ? 90 : 330, 0, .04, 'triangle', .03); } }, 30);
