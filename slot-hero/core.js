@@ -25,16 +25,16 @@
     { name: 'よふかしコウモリ', art: 'bat', hp: 42, hit: [7, 10, 5] },
     { name: 'いたずらゴブリン', art: 'goblin', hp: 47, hit: [7, 10], trait: 'steal' },
     { name: '森のぬしオーク', art: 'orc', hp: 66, hit: [10, 8, 18] },
-    { name: 'カタカタガイコツ', art: 'skeleton', hp: 825, hit: [60, 90] },
-    { name: 'ぐるぐるミイラ', art: 'mummy', hp: 990, hit: [60, 70, 100], trait: 'lock' },
-    { name: 'すなばのヘビ', art: 'snake', hp: 1260, hit: [50, 50, 130] },
-    { name: 'おきぬけゾンビ', art: 'zombie', hp: 1320, hit: [80, 90], trait: 'regen' },
-    { name: 'ランプの精', art: 'lamp_djinn', hp: 1930, hit: [100, 70, 160], trait: 'drain' },
-    { name: 'しっとりカッパ', art: 'kappa_yokai', hp: 12300, hit: [632, 715], trait: 'steal' },
-    { name: 'さまようゴースト', art: 'ghost', hp: 15600, hit: [468, 743, 385] },
-    { name: 'そらとぶエイ', art: 'manta', hp: 19200, hit: [468, 468, 1040] },
-    { name: 'からめとりグモ', art: 'starspider', hp: 22000, hit: [495, 495, 743], trait: 'lock' },
-    { name: '九尾のきつね', art: 'kyubi_fox', hp: 29200, hit: [770, 495, 770, 1260], trait: 'drain' },
+    { name: 'カタカタガイコツ', art: 'skeleton', hp: 825, hit: [45, 70] },
+    { name: 'ぐるぐるミイラ', art: 'mummy', hp: 990, hit: [45, 50, 75], trait: 'lock' },
+    { name: 'すなばのヘビ', art: 'snake', hp: 1260, hit: [40, 40, 100] },
+    { name: 'おきぬけゾンビ', art: 'zombie', hp: 1320, hit: [60, 70], trait: 'regen' },
+    { name: 'ランプの精', art: 'lamp_djinn', hp: 1930, hit: [75, 50, 120], trait: 'drain' },
+    { name: 'しっとりカッパ', art: 'kappa_yokai', hp: 12300, hit: [540, 610], trait: 'steal' },
+    { name: 'さまようゴースト', art: 'ghost', hp: 15600, hit: [400, 630, 330] },
+    { name: 'そらとぶエイ', art: 'manta', hp: 19200, hit: [400, 400, 880] },
+    { name: 'からめとりグモ', art: 'starspider', hp: 22000, hit: [420, 420, 630], trait: 'lock' },
+    { name: '九尾のきつね', art: 'kyubi_fox', hp: 29200, hit: [650, 420, 650, 1070], trait: 'drain' },
     { name: 'あかおに', art: 'akaoni_club', hp: 158000, hit: [4050, 3450, 6300], trait: 'armor' },
     { name: '影のしかくにん', art: 'assassin', hp: 200000, hit: [2550, 2550, 8400] },
     { name: 'ネクロマンサー', art: 'necromancer', hp: 223000, hit: [3900, 4500], trait: 'regen' },
@@ -326,11 +326,13 @@
     meetFoe(S); prepare(S);
     return true;
   }
-  function meetFoe(S, lost = 0) { S.foe = { hp: Math.round(FOES[S.floor].hp * Math.max(.5, 1 - .15 * lost)), turn: 0, lost }; S.free = true; S.phase = 'ready'; }
-  // 負けても、育てた分はそのままで同じ敵からやり直せる
+  const SCAR = .3;                // 復活したとき、敵に残る傷（最大HPの割合）
+  function meetFoe(S, lost = 0) { S.foe = { hp: Math.round(FOES[S.floor].hp * Math.max(.5, 1 - SCAR * lost)), turn: 0, lost }; S.free = true; S.phase = 'ready'; }
+  // 復活は章ごとに1回だけ（back＝最後に復活した章+1）。コインをすべて失い、同じ敵からやり直す。使ったあとにまた負けたら、冒険は終わり
+  const canRetry = S => S.phase === 'lose' && S.back !== CH(S) + 1;
   function retry(S) {
-    if (S.phase !== 'lose') return false;
-    S.falls++; S.hp = S.max; meetFoe(S, (S.foe.lost || 0) + 1);   // 前に与えた傷が少し残る
+    if (!canRetry(S)) return false;
+    S.falls++; S.back = CH(S) + 1; S.coin = 0; S.hp = S.max; meetFoe(S, (S.foe.lost || 0) + 1);   // 前に与えた傷が少し残る
     return true;
   }
   // ---- 大魔王：塔の魔王に勝つと、たまに現れる。ドクロと7だけのリールで、育てた力は関係ない ----
@@ -382,5 +384,5 @@
     if (d?.v === 1 && d.phase !== 'win' && d.phase !== 'lose') for (const k of ['bag', 'up', 'party', 'coin']) if (d[k]) S[k] = d[k];
     return S;
   }
-  globalThis.Core = { GROW, grow, life, big, upped, fmt, KING, KFACES, kingStart, kingSpin, kingReroll, kingLook, kingHit, call, welcome, farewell, wild, BUILD, EVOLVE, rest, GEM, T, has, kind, amp, pals, PURSE, due, prepare, takeGem, style, blow, cutSize, SYM, ALLY, FOES, MULT, SIDE, LINES, KLINES, tall, open, grid, REROLL, GAUGE, FEVER, PARTY, BOOST, REST, VIGOR, GEAR, SIZE, CH, TRAIT, trait, CURSE, curse, form, wall, sealed, mask, kills, locked, retry, load, info, power, faces, pick, newGame, hit, spin, cost, canReroll, reroll, groups, outcome, resolve, canReward, reward };
+  globalThis.Core = { GROW, grow, life, big, upped, fmt, KING, KFACES, kingStart, kingSpin, kingReroll, kingLook, kingHit, call, welcome, farewell, wild, BUILD, EVOLVE, rest, GEM, T, has, kind, amp, pals, PURSE, due, prepare, takeGem, style, blow, cutSize, SYM, ALLY, FOES, MULT, SIDE, LINES, KLINES, tall, open, grid, REROLL, GAUGE, FEVER, PARTY, BOOST, REST, VIGOR, GEAR, SIZE, CH, TRAIT, trait, CURSE, curse, form, wall, sealed, mask, kills, locked, canRetry, retry, load, info, power, faces, pick, newGame, hit, spin, cost, canReroll, reroll, groups, outcome, resolve, canReward, reward };
 }

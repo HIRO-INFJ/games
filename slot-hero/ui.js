@@ -295,15 +295,15 @@ function phase() {
     });
     ok.onclick = () => { if (sel && C.reward(S, sel.dataset.a, sel.dataset.i)) { SE.pair(); D.close(); save(); sync(); $('foe').animate([{ transform: 'translateY(-120px)' }, { transform: 'none' }], { duration: calm ? 1 : 450, easing: 'cubic-bezier(.3,1.5,.6,1)' }); phase(); } };
   } else if (S.phase === 'win' || S.phase === 'lose') {
-    const w = S.phase === 'win';
+    const w = S.phase === 'win', again = C.canRetry(S);
     if (w) { if (!S.done) { rec.wins++; rec.best = rec.best ? Math.min(rec.best, S.spins) : S.spins; const b = C.style(S); if (b) rec.builds[b] = Math.min(rec.builds[b] || Infinity, S.spins); } SE.fever(); burst(220); } else SE.lose();
     S.done = w; save();
     const min = Math.max(1, Math.round(S.sec / 60)), pals = `<p>${S.party.length ? '仲間：' + S.party.map(p => `${art(p.id)} Lv${p.lv}`).join('　') : 'まだ仲間に会えていない'}</p>`;
-    open(w ? `<div class="big">👑</div><h2>運は、世界にかえった</h2>${C.style(S) ? `<p class="sty">${pic(C.BUILD[C.style(S)].art)} ${C.BUILD[C.style(S)].name}</p>` : ''}<p>${S.spins}回転・約${min}分でクリア${S.falls ? `　やり直し ${S.falls}回` : '　一度も負けなかった！'}</p>${pals}<p class="got">${S.gems.map(g => pic(C.GEM[g].art)).join('')}</p>${records()}${S.king === 'near' ? '<button class="main" id="new" data-k="Space">…スロの様子が、おかしい</button>' : '<button class="main" id="new" data-k="Space">もう1回、まわす！</button><button class="sub" id="home" data-k="0">タイトルへ</button>'}`
-      : `<div class="big" style="display:grid;place-items:center">${pic(Tale.CAST.suro.art)}</div><h2>「はずれたら、<br>もう1回！」</h2><p>${C.FOES[S.floor].name}の残りHPは ${fmt(S.foe.hp)}<br>同じ敵からやり直せる。リールも仲間もコインもそのままで、敵には前の傷が少し残る${S.foe.lost ? '。敵もつかれて、攻撃が弱まってきた！' : ''}</p>${pals}<button class="main" id="new" data-k="Space">もう1回いどむ</button><button class="sub" id="home" data-k="0">タイトルへ</button>`);
+    open(w ? `<div class="big">👑</div><h2>運は、世界にかえった</h2>${C.style(S) ? `<p class="sty">${pic(C.BUILD[C.style(S)].art)} ${C.BUILD[C.style(S)].name}</p>` : ''}<p>${S.spins}回転・約${min}分でクリア${S.falls ? `　復活 ${S.falls}回` : '　一度も負けなかった！'}</p>${pals}<p class="got">${S.gems.map(g => pic(C.GEM[g].art)).join('')}</p>${records()}${S.king === 'near' ? '<button class="main" id="new" data-k="Space">…スロの様子が、おかしい</button>' : '<button class="main" id="new" data-k="Space">もう1回、まわす！</button><button class="sub" id="home" data-k="0">タイトルへ</button>'}`
+      : `<div class="big" style="display:grid;place-items:center">${pic(Tale.CAST.suro.art)}</div>${again ? `<h2>「はずれたら、<br>もう1回！」</h2><p>${C.FOES[S.floor].name}の残りHPは ${fmt(S.foe.hp)}<br><b>復活できるのは、1つの章で1回だけ<br>${S.coin ? `コイン${S.coin}枚を、すべて失う` : 'いまはコインがないので、失うものはない'}</b><br>リールと仲間とお宝はそのまま。敵には前の傷が残る</p>` : `<h2>冒険は、ここまで</h2><p>${nth(S.floor)}の${C.FOES[S.floor].name}に負けた<br>敵の残りHPは ${fmt(S.foe.hp)}<br>この章の復活は、もう使ってしまった<br>${S.spins}回転・約${min}分の冒険だった<br>記録と図鑑は残る</p>`}${pals}<button class="main" id="new" data-k="Space">${again ? '復活していどむ' : '最初から、もう1回！'}</button><button class="sub" id="home" data-k="0">タイトルへ</button>`);
     openedAt += 900;   // 結果を見逃さないよう、少し長めに連打を無視
     if ($('home')) $('home').onclick = showTitle;
-    $('new').onclick = () => { D.close(); if (w && S.king === 'near') { kingMeet(); return; } if (w) S = C.newGame(rec.king); else C.retry(S); save(); fresh(); };
+    $('new').onclick = () => { D.close(); if (w && S.king === 'near') { kingMeet(); return; } if (!C.retry(S)) S = C.newGame(rec.king); save(); fresh(); };
   }
 }
 // ---- お宝 ----
@@ -393,7 +393,7 @@ K.onclick = () => { wake(); next(); };
 const records = () => `<h3>これまでの記録</h3><p style="text-align:start">クリア ${rec.wins}回　最短 ${rec.best ? rec.best + '回転' : 'まだなし'}　最大ダメージ ${fmt(rec.max)}<br>出会った仲間 ${rec.met.length} / ${Object.keys(C.ALLY).length}　${Object.keys(C.ALLY).map(k => rec.met.includes(k) ? art(k) : '？').join(' ')}<br>見つけたお宝 ${rec.gems.length} / ${allGems()}　クリアした遊び方 ${Object.keys(rec.builds).length} / ${Object.keys(C.BUILD).length}</p>`;
 $('help').onclick = () => {
   if (busy) return;
-  open(`<h2>遊び方</h2><ul><li>回して、出た絵柄で戦う。全5章、章ごとに5戦。塔の魔王に勝てばクリア。章が進むと、自分も敵も強さの桁が上がる。</li><li>負けても同じ敵からやり直せる。何度も負けると、敵も弱っていく。途中でやめても続きから遊べる。</li><li>同じ絵柄は2つで3倍、3つで6倍の効果。</li><li>しるし「${C.BUILD.wide.name}」のお宝を取ると、リールが3段になる。取るごとにそろう並びがふえ、3つ集めると山と谷の形もそろう。中段以外の並びは、3つそろうと3倍。ドクロが痛いのは中段だけ。</li><li>止まったリールを押すと回し直せる。戦いごとに1回無料、そのあとはコイン。同じ戦いで使うほど高くなる。</li><li>名前の下に「くせ」が出る敵もいる。「からめとり」の敵は、暗くなったリールを回し直せない。</li><li>第5章の敵は「のろい」を使う（むらさきの札）。こうげき半分、リール1本が効かない、中段しかそろわない、1回のダメージに上限がある、の4つ。回すたびに入れかわり、のろいのない回もある。塔の魔王は、HPが減ると2回姿を変える。</li><li>お宝は、旅のはじめと、各章の途中、ボスのあとに1つずつもらえる。同じしるしを3つ集めると遊び方が完成。3つのうち1つは、集めかけのしるしが出やすい。</li><li>${C.EVOLVE.from.map(k => C.BUILD[k].name).join('と')}を、1回の冒険で両方完成させると、${C.BUILD[C.EVOLVE.to].name}に進化する。お宝も3つまとめてもらえる。</li><li>コインは${C.PURSE}枚まで持てる。</li><li>${art('bell')}を2つそろえると仲間スロットが回る。仲間は3人（第4章から4人）まで、同じ仲間や満員のあとはレベルアップ。</li><li>新しい仲間は、見送ってもいい（コイン+2）。仲間がふえるほど、ほかの絵柄は出にくくなる。</li><li>${art('seven')}はどの絵柄にも化ける。777は大当たり。</li><li>そろえるとゲージがたまり、満タンで${C.FEVER}回転のフィーバー。</li><li>回転中に台を押すと早送り。</li><li class="kbd">キーボード：スペースで回す・決める・早送り、1〜3でリールの回し直し。ほかの場面では、ボタンに出ている数字を押す。</li></ul>${records()}<button class="main" data-k="Space">とじる</button><button class="sub" id="bk" data-k="4">お宝図鑑</button>${$('title').hidden ? '<button class="sub" id="reread" data-k="3">この章のお話を読み返す</button><button class="sub" id="home" data-k="0">タイトルへ</button>' : ''}`);
+  open(`<h2>遊び方</h2><ul><li>回して、出た絵柄で戦う。全5章、章ごとに5戦。塔の魔王に勝てばクリア。章が進むと、自分も敵も強さの桁が上がる。</li><li>負けても、1つの章で1回だけ、同じ敵の前で復活できる。ただし、コインをすべて失う。同じ章でまた負けると、冒険は終わって最初から。途中でやめても続きから遊べる。</li><li>同じ絵柄は2つで3倍、3つで6倍の効果。</li><li>しるし「${C.BUILD.wide.name}」のお宝を取ると、リールが3段になる。取るごとにそろう並びがふえ、3つ集めると山と谷の形もそろう。中段以外の並びは、3つそろうと3倍。ドクロが痛いのは中段だけ。</li><li>止まったリールを押すと回し直せる。戦いごとに1回無料、そのあとはコイン。同じ戦いで使うほど高くなる。</li><li>名前の下に「くせ」が出る敵もいる。「からめとり」の敵は、暗くなったリールを回し直せない。</li><li>第5章の敵は「のろい」を使う（むらさきの札）。こうげき半分、リール1本が効かない、中段しかそろわない、1回のダメージに上限がある、の4つ。回すたびに入れかわり、のろいのない回もある。塔の魔王は、HPが減ると2回姿を変える。</li><li>お宝は、旅のはじめと、各章の途中、ボスのあとに1つずつもらえる。同じしるしを3つ集めると遊び方が完成。3つのうち1つは、集めかけのしるしが出やすい。</li><li>${C.EVOLVE.from.map(k => C.BUILD[k].name).join('と')}を、1回の冒険で両方完成させると、${C.BUILD[C.EVOLVE.to].name}に進化する。お宝も3つまとめてもらえる。</li><li>コインは${C.PURSE}枚まで持てる。</li><li>${art('bell')}を2つそろえると仲間スロットが回る。仲間は3人（第4章から4人）まで、同じ仲間や満員のあとはレベルアップ。</li><li>新しい仲間は、見送ってもいい（コイン+2）。仲間がふえるほど、ほかの絵柄は出にくくなる。</li><li>${art('seven')}はどの絵柄にも化ける。777は大当たり。</li><li>そろえるとゲージがたまり、満タンで${C.FEVER}回転のフィーバー。</li><li>回転中に台を押すと早送り。</li><li class="kbd">キーボード：スペースで回す・決める・早送り、1〜3でリールの回し直し。ほかの場面では、ボタンに出ている数字を押す。</li></ul>${records()}<button class="main" data-k="Space">とじる</button><button class="sub" id="bk" data-k="4">お宝図鑑</button>${$('title').hidden ? '<button class="sub" id="reread" data-k="3">この章のお話を読み返す</button><button class="sub" id="home" data-k="0">タイトルへ</button>' : ''}`);
   $('bk').onclick = book;
   if ($('reread')) $('reread').onclick = async () => { D.close(); const c = C.CH(S) * C.SIZE; for (let f = c; f <= Math.min(S.told, c + 4); f++) if (Tale.STORY[f]) await talk(f); await leave(); phase(); };
   if ($('home')) $('home').onclick = showTitle;
@@ -483,9 +483,10 @@ $('kg-go').onclick = () => { if (busy) return; wake(); S.k.on ? kingHit() : king
 $('kg-cab').addEventListener('click', e => { if (busy && e.target.id !== 'kg-go') hurry(); });
 // ---- タイトル ----
 const T = $('title'), under = on => document.querySelectorAll('header,main').forEach(e => e.inert = on);
+const over = () => S.phase === 'lose' && !C.canRetry(S);      // 復活を使い切って終わった冒険
 function showTitle() {
   if (D.open) D.close();
-  const deep = S.phase === 'king' || S.phase === 'win' && S.king === 'near', going = deep || S.phase !== 'win' && (S.spins > 0 || S.told >= 0);      // deep＝大魔王の前
+  const deep = S.phase === 'king' || S.phase === 'win' && S.king === 'near', going = deep || S.phase !== 'win' && !over() && (S.spins > 0 || S.told >= 0);      // deep＝大魔王の前
   $('t-go').innerHTML = deep ? 'つづきから<small>大魔王が、まっている</small>' : going ? `つづきから<small>${nth(S.floor)} ${Tale.CHAPTERS[C.CH(S)].name}　${last(S.floor) ? 'ボス' : `${S.floor % C.SIZE + 1}戦目`}</small>` : 'はじめる'; $('t-new').hidden = !going || S.phase === 'king';      // いどんだあとは、逃げられない
   $('t-boss').classList.toggle('crowned', rec.king > 0);
   $('t-rec').textContent = rec.wins ? `${rec.king ? `👑 大魔王を${rec.king}回たおした　` : ''}クリア ${rec.wins}回　最短 ${rec.best}回転` : rec.max ? `最大ダメージ ${fmt(rec.max)}　出会った仲間 ${rec.met.length} / ${Object.keys(C.ALLY).length}` : '';
@@ -500,7 +501,7 @@ async function enter(anew) {
   T.hidden = true; delete T.dataset.leaving; under(false); phase();
 }
 $('t-party').innerHTML = Object.keys(C.ALLY).map(art).join(''); $('t-boss').innerHTML = art(C.FOES.length - 1) + '<svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#ffd23f" stroke="#3a1512" stroke-width="4" stroke-linejoin="round" d="M6 36 3 11l14 10L30 4l13 17 14-10-3 25z"/><path fill="none" stroke="#1a1020" stroke-width="5" d="M23 20h13l-7 13"/></svg>';
-$('t-go').onclick = () => enter(S.phase === 'win' && S.king !== 'near');
+$('t-go').onclick = () => enter(over() || S.phase === 'win' && S.king !== 'near');
 $('t-book').onclick = book;
 $('t-help').onclick = () => $('help').onclick();
 $('t-new').onclick = () => {
